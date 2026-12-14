@@ -82,6 +82,9 @@ details.box summary{cursor:pointer;font-weight:500}
 .err{color:var(--red);font-size:13px;margin:-4px 0 10px}
 .logo-link img{height:42px;transition:filter .2s}
 .logo-link:hover img{filter:brightness(.8)}
+.ic{background:none;border:0;font-size:18px;padding:4px;cursor:pointer;color:var(--muted);line-height:1}
+.ic.star.on{color:#E0A100}
+.quick{display:flex;gap:8px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none;background:#fff}
 .init{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
@@ -98,13 +101,13 @@ nav.tabs button.on{color:#9CC2F0}
 <div id="app"></div>
 <script>
 'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
              set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let CFG = LS.get('atlas_cfg', { url: '', token: '', sheetUrl: '' });
 let DB = LS.get('atlas_db', { Tasks: {}, Projects: {}, Clients: {}, Filings: {}, since: '' });
 let QUEUE = LS.get('atlas_queue', []);
-const ST = { tab: 'home', stack: [], taskF: 'Open', taskQ: '', projF: 'All', projQ: '', cliF: 'All', cliQ: '', syncing: false, newVer: '' };
+const ST = { quick: '', tab: 'home', stack: [], taskF: 'Open', taskQ: '', projF: 'All', projQ: '', cliF: 'All', cliQ: '', syncing: false, newVer: '' };
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -115,6 +118,7 @@ const today = () => isoD(new Date());
 const parseD = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fmtD(s) { const d = parseD(s); if (!d) return s || ''; return d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+function fmtFull(s) { const d = parseD(s); return d ? d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : (s || ''); }
 function daysTo(s) { const d = parseD(s); if (!d) return null; const t = parseD(today()); return Math.round((d - t) / 864e5); }
 function money(v) { if (v === '' || v == null || isNaN(+v)) return v || ''; const n = +v; return (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN'); }
 function periodLabel(p) {
@@ -219,25 +223,93 @@ function dueInfo(t) {
 }
 function taskRow(t) {
   const meta = [dueInfo(t), t.group || t.area, t.repeat ? '↻ ' + repeatLabel(t.repeat) : '', t.place].filter(Boolean).join(' · ');
-  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${t.status === 'Done' ? 'done' : ''}" data-act="tick" data-id="${esc(t.id)}">${t.status === 'Done' ? '✓' : ''}</div><div class="t"><b style="${t.status === 'Done' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}</b><small>${meta}</small></div></div>`;
+  const open = t.status !== 'Done';
+  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${t.status === 'Done' ? 'done' : ''}" data-act="tick" data-id="${esc(t.id)}">${t.status === 'Done' ? '✓' : ''}</div><div class="t"><b style="${t.status === 'Done' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}</b><small>${meta}</small></div>${open ? `<button class="ic" data-act="snooze" data-id="${esc(t.id)}" aria-label="Snooze">⏰</button><button class="ic star ${t.star === '1' ? 'on' : ''}" data-act="star" data-id="${esc(t.id)}" aria-label="Star">${t.star === '1' ? '★' : '☆'}</button>` : ''}</div>`;
+}
+
+/* ---------- quick add, star, snooze ---------- */
+const AREA_TAGS = { family: 'Family', ghar: 'Family', vaada: 'Vaada', ca: 'Vaada', weave: 'Weave', personal: 'Personal', me: 'Personal', letsweave: "LET'S WEAVE", lw: "LET'S WEAVE", yt: "LET'S WEAVE" };
+const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+function addDays(n, from) { const d = from ? parseD(from) : parseD(today()); d.setDate(d.getDate() + n); return isoD(d); }
+function parseQuick(text) {
+  let s = ' ' + text.trim() + ' ', due = '', area = '', star = false;
+  const take = re => { const m = re.exec(s); if (m) s = s.replace(m[0], ' '); return m; };
+  let m;
+  if (take(/\s[!*](?=\s)/)) star = true;
+  if ((m = take(/\s#([a-z']+)(?=\s)/i))) { const k = m[1].toLowerCase().replace(/'/g, ''); area = AREA_TAGS[k] || ''; if (!area) s += ' #' + m[1]; }
+  if (take(/\s(today|aaj)(?=\s)/i)) due = today();
+  else if (take(/\s(tomorrow|tmrw|tmr)(?=\s)/i)) due = addDays(1);
+  else if (take(/\snext week(?=\s)/i)) { const d = parseD(today()); due = addDays(((8 - d.getDay()) % 7) || 7); }
+  else if ((m = take(/\sin (\d{1,3}) days?(?=\s)/i))) due = addDays(+m[1]);
+  else if ((m = take(/\s(?:on |by )?(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?=\s)/i))) { const t = parseD(today()); due = addDays(((WD.indexOf(m[1].toLowerCase()) - t.getDay() + 7) % 7) || 7); }
+  else if ((m = take(/\s(?:on |by )?(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?(?=\s)/))) { const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null; due = mkDate(+m[1], +m[2] - 1, y); }
+  else if ((m = take(/\s(?:on |by )?(\d{1,2}) ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?=\s)/i))) due = mkDate(+m[1], MON.map(x => x.toLowerCase()).indexOf(m[2].toLowerCase()), null);
+  else if ((m = take(/\s(?:on |by )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2})(?=\s)/i))) due = mkDate(+m[2], MON.map(x => x.toLowerCase()).indexOf(m[1].toLowerCase()), null);
+  const title = s.replace(/\s+/g, ' ').trim();
+  return { title: title ? title[0].toUpperCase() + title.slice(1) : '', due, area, star };
+}
+function mkDate(d, mo, y) { const t = parseD(today()); let dt = new Date(y || t.getFullYear(), mo, d); if (!y && dt < t) dt = new Date(t.getFullYear() + 1, mo, d); return isNaN(dt) || dt.getDate() !== d ? '' : isoD(dt); }
+function quickPreview(text) {
+  const q = parseQuick(text || ''); if (!q.title) return 'Try: Call Tarun tomorrow #family !';
+  return [q.due ? 'Due ' + fmtD(q.due) : 'No date', q.area || 'Personal', q.star ? '★ Today list' : ''].filter(Boolean).join(' · ');
+}
+function quickAdd(input) {
+  const q = parseQuick(input.value); if (!q.title) { toast('Type a task first'); return; }
+  if (q.star && starredCount() >= 5) toast('5 tasks are already starred; added without a star'), q.star = false;
+  put('Tasks', { id: newId('T'), title: q.title, due: q.due, area: q.area || 'Personal', group: '', status: 'Open', star: q.star ? '1' : '', notes: '', repeat: '', place: '' });
+  ST.quick = ''; toast('Added: ' + q.title); render();
+}
+const quickBar = () => `<div class="quick"><input class="search" style="margin:0" placeholder="Quick add a task" value="${esc(ST.quick)}" data-in="quick" data-enter="quickadd" enterkeyhint="done"><button class="btn org" data-act="quickadd" style="flex:none;min-width:0;padding:10px 16px">Add</button></div><div class="sub" style="margin:4px 4px 10px">${esc(quickPreview(ST.quick))}</div>`;
+const starredCount = () => rows('Tasks').filter(t => t.status === 'Open' && t.star === '1').length;
+function toggleStar(id) {
+  const t = DB.Tasks[id]; if (!t) return;
+  if (t.star !== '1' && starredCount() >= 5) { toast('Keep the Today list to 5. Unstar one first.'); return; }
+  put('Tasks', { id, star: t.star === '1' ? '' : '1' }); render();
+}
+function openSnooze(id) {
+  const t = DB.Tasks[id]; if (!t) return;
+  const d = parseD(today()), mon = addDays(((8 - d.getDay()) % 7) || 7);
+  const opts = [['Tomorrow', addDays(1)], ['In 3 days', addDays(3)], ['Next Monday', mon], ['In a week', addDays(7)], ['In a month', addDays(30)]];
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet"><h3>Snooze: ${esc(t.title)}</h3><div class="card">${opts.map(([l, v]) => `<div class="row" data-snz="${v}"><div class="t"><b>${l}</b><small>${fmtD(v)}</small></div></div>`).join('')}</div>
+    <div class="f" style="margin-top:12px"><label>Or pick a date</label><input type="date" id="snzd" min="${today()}"></div><div class="btns"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="pick">Snooze</button></div></div>`;
+  document.body.appendChild(ov);
+  const go = v => { const before = { id, due: t.due, star: t.star }; put('Tasks', { id, due: v, star: '' }); ov.remove(); toast('Snoozed to ' + fmtD(v), () => { put('Tasks', before); render(); }); render(); };
+  ov.addEventListener('click', e => { const r = e.target.closest('[data-snz]'); if (r) return go(r.dataset.snz); if (e.target === ov || e.target.dataset.x === 'cancel') ov.remove(); if (e.target.dataset.x === 'pick') { const v = $('#snzd').value; if (v) go(v); else toast('Pick a date'); } });
+}
+
+/* ---------- money ---------- */
+const n0 = v => (v === '' || v == null || isNaN(+v)) ? 0 : +v;
+function feesDue() {
+  const by = {};
+  rows('Filings').filter(f => f.fee_status === 'Due' && n0(f.fees) > 0).forEach(f => { (by[f.client_id] = by[f.client_id] || { amt: 0, list: [] }); by[f.client_id].amt += n0(f.fees); by[f.client_id].list.push(f); });
+  return Object.keys(by).filter(id => DB.Clients[id]).map(id => ({ c: DB.Clients[id], amt: by[id].amt, list: by[id].list })).sort((a, b) => b.amt - a.amt);
+}
+const projBalance = p => Math.max(0, n0(p.quoted) - n0(p.received));
+function renewals(days) { return rows('Projects').filter(p => p.renewal && daysTo(p.renewal) !== null && daysTo(p.renewal) <= days).sort((a, b) => a.renewal.localeCompare(b.renewal)); }
+function feeReminderText(x) { return `Namaste ${x.c.name}, a gentle reminder: fees of ${money(x.amt)} are pending for ${x.list.map(f => periodLabel(f.period)).join(', ')}. Thank you. — Vaada and Associates`; }
+function markPaid(cid) {
+  const due = rows('Filings').filter(f => f.client_id === cid && f.fee_status === 'Due');
+  due.forEach(f => put('Filings', { id: f.id, fee_status: 'Paid', paid_on: today() }));
+  toast(due.length + ' fee(s) marked paid'); render();
+}
+function gstStatus(c) {
+  const now = new Date(); let period, due;
+  if (/quarter/i.test(c.filing)) { let q = Math.floor(now.getMonth() / 3) - 1, y = now.getFullYear(); if (q < 0) { q = 3; y--; } period = y + '-Q' + (q + 1); due = isoD(new Date(y, q * 3 + 3, 22)); }
+  else { let m = now.getMonth() - 1, y = now.getFullYear(); if (m < 0) { m = 11; y--; } period = y + '-' + pad(m + 1); due = isoD(new Date(now.getFullYear(), now.getMonth(), 20)); }
+  const f = rows('Filings').find(x => x.client_id === c.id && x.period === period && x.filed_on);
+  return { c, period, due, filed: f ? f.filed_on : '' };
 }
 
 /* ---------- GST and birthdays ---------- */
 function gstPending() {
-  const now = new Date(), out = [];
-  rows('Clients').filter(c => c.kind === 'GST').forEach(c => {
-    let period, due;
-    if (/quarter/i.test(c.filing)) { let q = Math.floor(now.getMonth() / 3) - 1, y = now.getFullYear(); if (q < 0) { q = 3; y--; } period = y + '-Q' + (q + 1); due = isoD(new Date(y, q * 3 + 3, 22)); }
-    else { let m = now.getMonth() - 1, y = now.getFullYear(); if (m < 0) { m = 11; y--; } period = y + '-' + pad(m + 1); due = isoD(new Date(now.getFullYear(), now.getMonth(), 20)); }
-    const done = rows('Filings').some(f => f.client_id === c.id && f.period === period && f.filed_on);
-    if (!done) out.push({ c, period, due });
-  });
-  return out.sort((a, b) => a.due.localeCompare(b.due));
+  return rows('Clients').filter(c => c.kind === 'GST').map(gstStatus).filter(g => !g.filed).sort((a, b) => a.due.localeCompare(b.due));
 }
 function markFiled(cid, period) {
-  const ex = rows('Filings').find(f => f.client_id === cid && f.period === period);
-  put('Filings', ex ? { id: ex.id, filed_on: today() } : { id: newId('F'), client_id: cid, period, filed_on: today() });
-  toast(periodLabel(period) + ' marked filed'); render();
+  const c = DB.Clients[cid] || {}, ex = rows('Filings').find(f => f.client_id === cid && f.period === period);
+  const fee = n0(c.fees) > 0 ? { fees: ex && ex.fees ? ex.fees : c.fees, fee_status: ex && ex.fee_status === 'Paid' ? 'Paid' : 'Due' } : {};
+  put('Filings', Object.assign(ex ? { id: ex.id } : { id: newId('F'), client_id: cid, period }, { filed_on: today() }, fee));
+  toast(periodLabel(period) + ' marked filed' + (fee.fee_status === 'Due' ? ' · fee ' + money(fee.fees) + ' added to dues' : '')); render();
 }
 function birthdays() {
   const t = parseD(today());
@@ -250,28 +322,43 @@ const waLink = (m, text) => { const n = String(m || '').replace(/\D/g, '').slice
 function vHome() {
   const open = rows('Tasks').filter(t => t.status === 'Open');
   const soon = open.filter(t => { const n = daysTo(t.due); return n !== null && n <= 7; }).sort((a, b) => a.due.localeCompare(b.due));
-  const gst = gstPending(), bd = birthdays();
-  const live = rows('Projects').filter(p => p.status === 'Live' || p.status === 'In progress').length;
+  const gst = gstPending(), bd = birthdays(), dues = feesDue(), ren = renewals(30);
+  const bal = rows('Projects').filter(p => projBalance(p) > 0);
+  const toCollect = dues.reduce((a, x) => a + x.amt, 0) + bal.reduce((a, p) => a + projBalance(p), 0);
+  const todayList = open.filter(t => t.star === '1' || (t.due && daysTo(t.due) === 0)).sort((a, b) => (b.star === '1') - (a.star === '1'));
+  const soonRest = soon.filter(t => !todayList.includes(t));
   const h = new Date().getHours();
   let s = `<div class="sub" style="margin:0 2px 12px">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
   <div class="grid">
     <div class="metric" data-act="go" data-tab="tasks"><small>Open tasks</small><b>${open.length}</b></div>
     <div class="metric" data-act="go" data-tab="clients" data-f="GST"><small>GST to file</small><b>${gst.length}</b></div>
-    <div class="metric" data-act="go" data-tab="projects"><small>Live projects</small><b>${live}</b></div>
-    <div class="metric" data-act="go" data-tab="clients"><small>Clients</small><b>${rows('Clients').length}</b></div>
+    <div class="metric" data-act="go" data-tab="clients" data-f="Dues"><small>To collect</small><b>${money(toCollect) || '₹0'}</b></div>
+    <div class="metric" data-act="go" data-tab="projects"><small>Live projects</small><b>${rows('Projects').filter(p => p.status === 'Live' || p.status === 'In progress').length}</b></div>
   </div>
+  ${quickBar()}
+  <div class="sec"><h2>Today · ${todayList.length}</h2><span class="sub">Star up to 5 tasks</span></div>
+  <div class="card">${todayList.map(taskRow).join('') || '<div class="empty">Tap ☆ on a task to put it here</div>'}</div>
   <div class="sec"><h2>Due this week and overdue</h2><a href="#" data-act="go" data-tab="tasks">All tasks</a></div>
-  <div class="card">${soon.slice(0, 8).map(taskRow).join('') || '<div class="empty">Nothing due this week</div>'}</div>`;
+  <div class="card">${soonRest.slice(0, 8).map(taskRow).join('') || '<div class="empty">Nothing else due this week</div>'}</div>`;
   if (gst.length) s += `<div class="sec"><h2>GST returns to file</h2></div><div class="card">${gst.map(g => `<div class="row" data-act="client" data-id="${esc(g.c.id)}"><div class="init p-blue">${esc(initials(g.c.name))}</div><div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' · overdue' : ''}</small></div><button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`).join('')}</div>`;
+  if (dues.length || bal.length) s += `<div class="sec"><h2>Money to collect</h2><a href="#" data-act="go" data-tab="clients" data-f="Dues">All dues</a></div><div class="card">${dues.slice(0, 6).map(duesRow).join('')}${bal.map(p => `<div class="row" data-act="project" data-id="${esc(p.id)}"><div class="init p-amber">${esc(initials(p.title))}</div><div class="t"><b>${esc(p.title)}${p.client ? ' · ' + esc(p.client) : ''}</b><small>Project balance of ${money(p.quoted)} quoted</small></div><span class="pill p-amber">${money(projBalance(p))}</span></div>`).join('')}</div>`;
+  if (ren.length) s += `<div class="sec"><h2>Renewals in the next 30 days</h2></div><div class="card">${ren.map(p => `<div class="row" data-act="project" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.title)}${p.client ? ' · ' + esc(p.client) : ''}</b><small>${money(p.annual)} a year · renews ${fmtD(p.renewal)}</small></div>${daysTo(p.renewal) < 0 ? '<span class="pill p-red">Overdue</span>' : ''}</div>`).join('')}</div>`;
   if (bd.length) s += `<div class="sec"><h2>Birthdays this week</h2></div><div class="card">${bd.map(b => { const w = waLink(b.c.mobile, 'Happy birthday ' + b.c.name.split(' ')[0] + '! Wishing you a wonderful year ahead. — Vaada and Associates'); return `<div class="row" data-act="client" data-id="${esc(b.c.id)}"><div class="init p-violet">${esc(initials(b.c.name))}</div><div class="t"><b>${esc(b.c.name)}</b><small>${b.days === 0 ? 'Today' : b.days === 1 ? 'Tomorrow' : fmtD(isoD(b.date))}</small></div>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Wish on WhatsApp</a>` : ''}</div>`; }).join('')}</div>`;
   return s;
 }
 
+function duesRow(x) {
+  const w = waLink(x.c.mobile, feeReminderText(x));
+  return `<div class="row" data-act="client" data-id="${esc(x.c.id)}"><div class="init ${x.c.kind === 'GST' ? 'p-blue' : 'p-violet'}">${esc(initials(x.c.name))}</div><div class="t"><b>${esc(x.c.name)}</b><small>${money(x.amt)} for ${x.list.map(f => periodLabel(f.period)).join(', ')}</small></div>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini" data-act="paid" data-id="${esc(x.c.id)}">Paid</button></div>`;
+}
 function vTasks() {
   const F = ST.taskF, q = ST.taskQ.toLowerCase();
   let list = rows('Tasks').filter(t => (F === 'Open' ? t.status === 'Open' : t.status === F) && (!q || (t.title + ' ' + t.notes + ' ' + t.group).toLowerCase().includes(q)));
-  let s = `<input class="search" placeholder="Search tasks" value="${esc(ST.taskQ)}" data-in="taskQ"><div class="chips">${['Open', 'Someday', 'Done'].map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="tf" data-f="${f}">${f}</span>`).join('')}</div>`;
+  let s = quickBar() + `<input class="search" placeholder="Search tasks" value="${esc(ST.taskQ)}" data-in="taskQ"><div class="chips">${['Open', 'Someday', 'Done'].map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="tf" data-f="${f}">${f}</span>`).join('')}</div>`;
   if (F === 'Open') {
+    const st = list.filter(t => t.star === '1');
+    if (st.length) s += `<div class="sec"><h2>★ Today · ${st.length}</h2></div><div class="card">${st.map(taskRow).join('')}</div>`;
+    list = list.filter(t => t.star !== '1');
     const groups = [['Overdue', t => daysTo(t.due) !== null && daysTo(t.due) < 0], ['This week', t => daysTo(t.due) !== null && daysTo(t.due) >= 0 && daysTo(t.due) <= 7], ['Later', t => daysTo(t.due) !== null && daysTo(t.due) > 7], ['No date', t => daysTo(t.due) === null]];
     list.sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
     groups.forEach(([name, fn]) => { const g = list.filter(fn); if (g.length) s += `<div class="sec"><h2>${name} · ${g.length}</h2></div><div class="card">${g.map(taskRow).join('')}</div>`; });
@@ -300,10 +387,23 @@ function vProjects() {
 
 function vClients() {
   const F = ST.cliF, q = ST.cliQ.toLowerCase();
-  const list = rows('Clients').filter(c => (F === 'All' || c.kind === F) && (!q || [c.name, c.pan, c.gstin, c.mobile, c.id, c.email].join(' ').toLowerCase().includes(q))).sort((a, b) => a.id.localeCompare(b.id));
-  const pend = new Set(gstPending().map(g => g.c.id));
-  let s = `<input class="search" placeholder="Search name, PAN, GSTIN or mobile" value="${esc(ST.cliQ)}" data-in="cliQ"><div class="chips">${['All', 'ITR', 'GST'].map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="cf" data-f="${f}">${f}</span>`).join('')}</div>`;
-  s += `<div class="card">${list.map(c => `<div class="row" data-act="client" data-id="${esc(c.id)}"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}">${esc(initials(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${esc(c.id)} · ${esc(c.kind === 'GST' ? c.gstin : c.pan)}${c.mobile ? ' · ' + esc(c.mobile) : ''}</small></div>${pend.has(c.id) ? '<span class="pill p-amber">To file</span>' : ''}</div>`).join('') || '<div class="empty">No clients found</div>'}</div>`;
+  const match = c => !q || [c.name, c.pan, c.gstin, c.mobile, c.id, c.email].join(' ').toLowerCase().includes(q);
+  let s = `<input class="search" placeholder="Search name, PAN, GSTIN or mobile" value="${esc(ST.cliQ)}" data-in="cliQ"><div class="chips">${[['All', 'All'], ['ITR', 'ITR'], ['GST', 'GST'], ['GSTdue', 'GST due dates'], ['Dues', 'Fees due']].map(([f, l]) => `<span class="chip ${F === f ? 'on' : ''}" data-act="cf" data-f="${f}">${l}</span>`).join('')}</div>`;
+  if (F === 'GSTdue') {
+    const st = rows('Clients').filter(c => c.kind === 'GST' && match(c)).map(gstStatus).sort((a, b) => (!!a.filed - !!b.filed) || a.due.localeCompare(b.due));
+    const left = st.filter(g => !g.filed).length;
+    s += `<div class="sub" style="margin:0 4px 10px">${left} of ${st.length} returns still to file for the latest period. Monthly returns are due on the 20th, quarterly on the 22nd.</div>`;
+    return s + `<div class="card">${st.map(g => { const n = daysTo(g.due); const pill = g.filed ? `<span class="pill p-green">Filed ${fmtD(g.filed)}</span>` : n < 0 ? '<span class="pill p-red">Overdue</span>' : n <= 5 ? `<span class="pill p-amber">${n === 0 ? 'Today' : n + ' days'}</span>` : '';
+      return `<div class="row" data-act="client" data-id="${esc(g.c.id)}"><div class="init p-blue">${esc(initials(g.c.name))}</div><div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · ${esc(g.c.filing)} · due ${fmtD(g.due)}</small></div>${pill}${g.filed ? '' : `<button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button>`}</div>`; }).join('') || '<div class="empty">No GST clients</div>'}</div>`;
+  }
+  if (F === 'Dues') {
+    const d = feesDue().filter(x => match(x.c)), tot = d.reduce((a, x) => a + x.amt, 0);
+    s += `<div class="sub" style="margin:0 4px 10px">${money(tot) || '₹0'} due from ${d.length} client(s). Filed returns with a fee are added here until marked paid.</div>`;
+    return s + `<div class="card">${d.map(duesRow).join('') || '<div class="empty">No fees due</div>'}</div>`;
+  }
+  const list = rows('Clients').filter(c => (F === 'All' || c.kind === F) && match(c)).sort((a, b) => a.id.localeCompare(b.id));
+  const pend = new Set(gstPending().map(g => g.c.id)), owe = {}; feesDue().forEach(x => owe[x.c.id] = x.amt);
+  s += `<div class="card">${list.map(c => `<div class="row" data-act="client" data-id="${esc(c.id)}"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}">${esc(initials(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${esc(c.id)} · ${esc(c.kind === 'GST' ? c.gstin : c.pan)}${c.mobile ? ' · ' + esc(c.mobile) : ''}</small></div>${owe[c.id] ? `<span class="pill p-red">${money(owe[c.id])}</span>` : ''}${pend.has(c.id) ? '<span class="pill p-amber">To file</span>' : ''}</div>`).join('') || '<div class="empty">No clients found</div>'}</div>`;
   return s + '<button class="fab" data-act="newclient" aria-label="Add client">+</button>';
 }
 
@@ -339,6 +439,10 @@ function vProject(id) {
   s += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="flex:1"><div style="font-size:20px;font-weight:600">${esc(p.title)}</div><div class="sub">${esc([p.area, p.type, p.date ? fmtD(p.date) : ''].filter(Boolean).join(' · '))}</div></div>
     <select data-act="pstatus" data-id="${esc(p.id)}" class="mini" style="padding:6px">${['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done'].map(o => `<option ${o === p.status ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
   if (p.summary) s += `<div class="box pre" style="margin:10px 0">${esc(p.summary)}</div>`;
+  if (p.client || p.quoted || p.annual || p.renewal) {
+    const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
+    s += `<div class="sec"><h2>Client and money</h2></div><div class="card">${kv('Client', esc(p.client))}${kv('Quoted', money(p.quoted))}${kv('Received', p.quoted ? money(n0(p.received)) : '')}${kv('Balance', projBalance(p) ? `<span style="color:var(--red)">${money(projBalance(p))}</span>` : (p.quoted ? 'Nil' : ''))}${kv('Annual charge', money(p.annual))}${kv('Renews on', p.renewal ? fmtFull(p.renewal) : '')}</div>`;
+  }
   if (lk.length) s += `<div class="btns">${lk.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>`;
   if (p.notes) s += `<details class="box" style="margin:10px 0"><summary>Notes and logins</summary><div class="pre" style="margin-top:10px">${esc(p.notes)}</div></details>`;
   s += `<div class="sec"><h2>Tasks · ${rel.filter(t => t.status === 'Open').length} open</h2><a href="#" data-act="newtask" data-group="${esc(p.title)}" data-area="${esc(p.area)}">Add task</a></div><div class="card">${rel.map(taskRow).join('') || '<div class="empty">No tasks yet</div>'}</div>`;
@@ -352,8 +456,11 @@ function vClient(id) {
   const wa = waLink(c.mobile);
   const kv = (k, v, cp) => v ? `<div class="kv"><span>${k}</span><b>${esc(v)}</b>${cp ? `<button class="mini" data-act="copy" data-v="${esc(v)}">Copy</button>` : ''}</div>` : '';
   let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}" style="width:52px;height:52px;font-size:17px">${esc(initials(c.name))}</div><div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(c.id)} · ${esc(c.kind)}${c.filing ? ' · ' + esc(c.filing) : ''}${c.fees ? ' · ' + money(c.fees) : ''}</div></div></div>`;
+  if (c.kind === 'GST') { const g = gstStatus(c); s += g.filed ? `<div class="banner" style="background:var(--greenbg);color:var(--green)">${periodLabel(g.period)} return filed on ${fmtD(g.filed)}</div>` : `<div class="banner">${periodLabel(g.period)} return due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' (overdue)' : ''}<button class="mini" data-act="filed" data-id="${esc(c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`; }
+  const due = feesDue().find(x => x.c.id === c.id);
+  if (due) { const w = waLink(c.mobile, feeReminderText(due)); s += `<div class="banner" style="background:var(--redbg);color:var(--red)">Fees due ${money(due.amt)} · ${due.list.map(f => periodLabel(f.period)).join(', ')}${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini" data-act="paid" data-id="${esc(c.id)}">Mark paid</button></div>`; }
   s += `<div class="btns">${c.mobile ? `<a class="btn" href="tel:${esc(c.mobile)}">Call</a>` : ''}${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.email ? `<a class="btn" href="mailto:${esc(c.email)}">Email</a>` : ''}</div>`;
-  s += `<div class="card">${kv('GSTIN', c.gstin, 1)}${kv('PAN', c.pan, 1)}${kv('User ID', c.user_id, 1)}${kv('Mobile', c.mobile, 1)}${kv('Email', c.email, 1)}${kv('Date of birth', c.dob ? fmtD(c.dob) + ' ' + c.dob.slice(0, 4) : '')}${kv('Address', c.address)}</div>`;
+  s += `<div class="card">${kv('GSTIN', c.gstin, 1)}${kv('PAN', c.pan, 1)}${kv('User ID', c.user_id, 1)}${kv('Mobile', c.mobile, 1)}${kv('Email', c.email, 1)}${kv('Date of birth', c.dob ? fmtFull(c.dob) : '')}${kv('Address', c.address)}</div>`;
   s += `<div class="sec"><h2>Logins and IDs</h2></div><div class="card" id="secrets"><div class="row" data-act="secrets" data-id="${esc(c.id)}"><div class="t"><b>Show passwords and Aadhaar</b><small>Fetched from the sheet only when you tap</small></div><span class="sub">🔒</span></div></div>`;
   s += `<div class="sec"><h2>Google Drive</h2></div><div class="btns">${[['Client folder', c.drive], ['Documents', c.docs_folder], ['Returns', c.returns_folder]].filter(x => safeUrl(x[1])).map(x => `<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join('') || '<span class="sub">No folders saved</span>'}</div>`;
   if (c.notes) s += `<div class="box pre" style="margin-bottom:8px">${esc(c.notes)}</div>`;
@@ -362,7 +469,7 @@ function vClient(id) {
     const amt = f.amount ? (c.kind === 'GST' ? 'Taxable ' : 'Income ') + money(f.amount) : '';
     return `<div class="row" data-act="filing" data-id="${esc(f.id)}"><div class="t"><b>${esc(periodLabel(f.period))}</b><small>${[amt, f.tax_paid ? 'Tax ' + money(f.tax_paid) : '', f.docs_issued ? f.docs_issued + ' docs' : '', f.fees ? 'Fees ' + money(f.fees) : ''].filter(Boolean).join(' · ')}</small>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${safeUrl(f.folder) ? `<a class="mini" href="${esc(f.folder)}" target="_blank" rel="noopener">Folder ↗</a>` : ''}${docs.map((u, i) => `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">Doc ${i + 1}</a>`).join('')}</div></div>
-      ${f.filed_on ? `<span class="pill p-green">Filed ${fmtD(f.filed_on)}</span>` : '<span class="pill p-grey">Recorded</span>'}</div>`;
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${f.filed_on ? `<span class="pill p-green">Filed ${fmtD(f.filed_on)}</span>` : '<span class="pill p-grey">Recorded</span>'}${f.fee_status === 'Due' ? `<span class="pill p-red">Fee ${money(f.fees)} due</span>` : f.fee_status === 'Paid' ? `<span class="pill p-blue">Fee paid${f.paid_on ? ' ' + fmtD(f.paid_on) : ''}</span>` : ''}</div></div>`;
   }).join('') || '<div class="empty">No filings recorded</div>'}</div>`;
   s += `<div class="btns"><button class="btn" data-act="editclient" data-id="${esc(c.id)}">Edit client</button></div>`;
   return s;
@@ -408,13 +515,13 @@ function groupOptions() { return [''].concat([...new Set(rows('Projects').filter
 function openTaskForm(t, preset) {
   const row = t || Object.assign({ status: 'Open', area: 'Personal', due: today() }, preset || {});
   const reps = REPEATS.slice(); if (row.repeat && !reps.some(r => r[0] === row.repeat)) reps.push([row.repeat, repeatLabel(row.repeat)]);
-  form(t ? 'Edit task' : 'New task', [['title', 'Task', 'text'], ['due', 'Due date', 'date'], ['repeat', 'Repeat', 'select', reps], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Project or section', 'select', groupOptions()], ['place', 'Place', 'text'], ['notes', 'Notes', 'textarea'], ['status', 'Status', 'select', ['Open', 'Someday', 'Done']]], row,
+  form(t ? 'Edit task' : 'New task', [['title', 'Task', 'text'], ['due', 'Due date', 'date'], ['repeat', 'Repeat', 'select', reps], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Project or section', 'select', groupOptions()], ['place', 'Place', 'text'], ['notes', 'Notes', 'textarea'], ['status', 'Status', 'select', ['Open', 'Someday', 'Done']], ['star', 'Today list', 'select', [['', 'No'], ['1', '★ Starred']]]], row,
     d => { if (!d.title) return 'Enter the task'; put('Tasks', Object.assign({ id: row.id || newId('T') }, d, { done_on: d.status === 'Done' ? (row.done_on || today()) : '' })); render(); },
     t ? () => { put('Tasks', { id: t.id, status: 'Deleted' }); render(); } : null);
 }
 function openProjectForm(p) {
   const row = p || { status: 'Open', area: ST.projF === 'All' ? 'Weave' : ST.projF, order: 999 };
-  form(p ? 'Edit project' : 'New project', [['title', 'Name', 'text'], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Group', 'text'], ['type', 'Type', 'text'], ['status', 'Status', 'select', ['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done']], ['date', 'Date', 'date'], ['summary', 'Summary', 'textarea'], ['links', 'Links (one per line: Label | https://...)', 'textarea'], ['notes', 'Notes and logins', 'textarea'], ['image', 'Image file in images folder', 'text']], row,
+  form(p ? 'Edit project' : 'New project', [['title', 'Name', 'text'], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Group', 'text'], ['type', 'Type', 'text'], ['status', 'Status', 'select', ['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done']], ['date', 'Date', 'date'], ['client', 'Client', 'text'], ['quoted', 'Amount quoted (₹)', 'tel'], ['received', 'Amount received (₹)', 'tel'], ['annual', 'Annual charge (₹)', 'tel'], ['renewal', 'Next renewal date', 'date'], ['summary', 'Summary', 'textarea'], ['links', 'Links (one per line: Label | https://...)', 'textarea'], ['notes', 'Notes and logins', 'textarea'], ['image', 'Image file in images folder', 'text']], row,
     d => { if (!d.title) return 'Enter a name'; put('Projects', Object.assign({ id: row.id || newId('P'), order: row.order || 999 }, d)); render(); },
     p ? () => { put('Projects', { id: p.id, status: 'Deleted' }); back(); } : null);
 }
@@ -429,9 +536,9 @@ function openClientForm(c) {
 }
 function openFilingForm(f, cid) {
   const c = DB.Clients[cid || f.client_id] || {};
-  const row = f || { client_id: cid, filed_on: today(), period: c.kind === 'ITR' ? 'FY ' + (new Date().getFullYear() - 1) + '-' + String(new Date().getFullYear()).slice(2) : gstPending().find(g => g.c.id === cid)?.period || '' };
-  form(f ? 'Edit filing' : 'Add filing', [['period', c.kind === 'GST' ? 'Period (2026-11 or 2026-Q3)' : 'Year (FY 2025-26)', 'text'], ['filed_on', 'Filed on', 'date'], ['amount', c.kind === 'GST' ? 'Taxable value (₹)' : 'Income declared (₹)', 'tel'], ['tax_paid', 'Tax paid (₹)', 'text'], ['fees', 'Fees charged (₹)', 'tel'], ['docs_issued', 'Documents issued', 'tel'], ['folder', 'Folder link', 'url'], ['docs', 'File links (one per line)', 'textarea'], ['notes', 'Notes', 'textarea']], row,
-    d => { if (!d.period) return 'Enter the period'; put('Filings', Object.assign({ id: row.id || newId('F'), client_id: row.client_id }, d)); render(); },
+  const row = f || { client_id: cid, filed_on: today(), fees: c.fees || '', fee_status: n0(c.fees) > 0 ? 'Due' : '', period: c.kind === 'ITR' ? 'FY ' + (new Date().getFullYear() - 1) + '-' + String(new Date().getFullYear()).slice(2) : gstPending().find(g => g.c.id === cid)?.period || '' };
+  form(f ? 'Edit filing' : 'Add filing', [['period', c.kind === 'GST' ? 'Period (2026-11 or 2026-Q3)' : 'Year (FY 2025-26)', 'text'], ['filed_on', 'Filed on', 'date'], ['amount', c.kind === 'GST' ? 'Taxable value (₹)' : 'Income declared (₹)', 'tel'], ['tax_paid', 'Tax paid (₹)', 'text'], ['fees', 'Fees charged (₹)', 'tel'], ['fee_status', 'Fee', 'select', [['', 'Not tracked'], ['Due', 'Due'], ['Paid', 'Paid']]], ['paid_on', 'Fee paid on', 'date'], ['docs_issued', 'Documents issued', 'tel'], ['folder', 'Folder link', 'url'], ['docs', 'File links (one per line)', 'textarea'], ['notes', 'Notes', 'textarea']], row,
+    d => { if (!d.period) return 'Enter the period'; if (d.fee_status === 'Paid' && !d.paid_on) d.paid_on = today(); put('Filings', Object.assign({ id: row.id || newId('F'), client_id: row.client_id }, d)); render(); },
     f ? () => { put('Filings', { id: f.id, client_id: '' }); render(); } : null);
 }
 function openSecretForm(cid) {
@@ -525,13 +632,17 @@ document.addEventListener('click', e => {
     case 'sync': sync(false); break;
     case 'fullsync': sync(true); break;
     case 'tick': e.stopPropagation(); toggleTask(id); break;
-    case 'task': if (!e.target.closest('[data-act="tick"]')) openTaskForm(DB.Tasks[id]); break;
+    case 'star': e.stopPropagation(); toggleStar(id); break;
+    case 'snooze': e.stopPropagation(); openSnooze(id); break;
+    case 'quickadd': quickAdd($('[data-in="quick"]')); break;
+    case 'paid': e.stopPropagation(); markPaid(id); break;
+    case 'task': if (!e.target.closest('[data-act="tick"],[data-act="star"],[data-act="snooze"]')) openTaskForm(DB.Tasks[id]); break;
     case 'newtask': openTaskForm(null, el.dataset.group ? { group: el.dataset.group, area: el.dataset.area } : null); break;
     case 'tf': ST.taskF = el.dataset.f; render(); break;
     case 'pf': ST.projF = el.dataset.f; render(); break;
     case 'cf': ST.cliF = el.dataset.f; render(); break;
     case 'project': push('project', id); break;
-    case 'client': if (!e.target.closest('[data-act="filed"],a')) push('client', id); break;
+    case 'client': if (!e.target.closest('[data-act="filed"],[data-act="paid"],a')) push('client', id); break;
     case 'filed': e.stopPropagation(); markFiled(id, el.dataset.p); break;
     case 'newproject': openProjectForm(null); break;
     case 'editproject': openProjectForm(DB.Projects[id]); break;
@@ -549,6 +660,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => { const el = e.target; if (el.dataset.act === 'pstatus') { put('Projects', { id: el.dataset.id, status: el.value }); toast('Status saved'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.enter === 'quickadd') { e.preventDefault(); quickAdd(e.target); } });
 document.addEventListener('input', e => { const k = e.target.dataset.in; if (k) { ST[k] = e.target.value; render(); } });
 window.addEventListener('online', () => sync(false));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CFG.token) sync(false); });

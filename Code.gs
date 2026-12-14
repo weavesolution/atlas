@@ -11,17 +11,42 @@
  */
 
 const APP_SHEETS = ['Tasks', 'Projects', 'Clients', 'Filings'];
+const VERSION = '1.1.0';
+// Columns each sheet must have. Missing ones are added at the end of the header row automatically.
+const SCHEMA = {
+  Tasks: ['id', 'title', 'notes', 'area', 'group', 'due', 'repeat', 'place', 'status', 'done_on', 'updated', 'star'],
+  Projects: ['id', 'area', 'group', 'title', 'type', 'status', 'date', 'summary', 'notes', 'links', 'image', 'order', 'updated', 'client', 'quoted', 'received', 'annual', 'renewal'],
+  Clients: ['id', 'kind', 'name', 'pan', 'gstin', 'mobile', 'email', 'address', 'dob', 'filing', 'fees', 'user_id', 'drive', 'docs_folder', 'returns_folder', 'notes', 'updated'],
+  Filings: ['id', 'client_id', 'period', 'filed_on', 'amount', 'tax_paid', 'fees', 'docs_issued', 'hsn', 'folder', 'docs', 'notes', 'updated', 'fee_status', 'paid_on'],
+  Secrets: ['client_id', 'field', 'value', 'updated']
+};
 const SESSION_DAYS = 30;
 const MAX_TRIES = 5;
 
 function setupAtlas() {
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('PIN_HASH')) setPinInternal_('1234');
-  Logger.log('ATLAS is ready. Starting PIN: 1234 (change it in the app).');
+  ensureSchema_(true);
+  Logger.log('ATLAS ' + VERSION + ' is ready. Starting PIN: 1234 unless you already changed it.');
+}
+
+// Adds any missing columns from SCHEMA to the header row. Checked at most once every 6 hours.
+function ensureSchema_(force) {
+  const cache = CacheService.getScriptCache();
+  if (!force && cache.get('schema_' + VERSION)) return;
+  const ss = SpreadsheetApp.getActive();
+  Object.keys(SCHEMA).forEach(name => {
+    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    const last = Math.max(sh.getLastColumn(), 1);
+    const head = sh.getRange(1, 1, 1, last).getDisplayValues()[0].filter(String);
+    const missing = SCHEMA[name].filter(h => head.indexOf(h) < 0);
+    if (missing.length) sh.getRange(1, head.length + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+  });
+  cache.put('schema_' + VERSION, '1', 21600);
 }
 
 function doGet() {
-  return out_({ ok: true, app: 'ATLAS' });
+  return out_({ ok: true, app: 'ATLAS', version: VERSION });
 }
 
 function doPost(e) {
@@ -69,7 +94,7 @@ function login_(req) {
   cleanTokens_();
   const token = Utilities.getUuid() + Utilities.getUuid().slice(0, 8);
   props.setProperty('TOK_' + token, String(Date.now() + SESSION_DAYS * 864e5));
-  return { ok: true, token: token, sheetUrl: SpreadsheetApp.getActive().getUrl() };
+  return { ok: true, token: token, sheetUrl: SpreadsheetApp.getActive().getUrl(), version: VERSION };
 }
 function checkToken_(token) {
   if (!token) return false;
@@ -98,6 +123,7 @@ function sheet_(name) {
 
 // Sends only rows changed after `since` (ISO time), as header + arrays to keep the payload small.
 function sync_(since) {
+  ensureSchema_(false);
   const res = { ok: true, now: new Date().toISOString(), full: !since, data: {} };
   APP_SHEETS.forEach(name => {
     const values = sheet_(name).getDataRange().getDisplayValues();
