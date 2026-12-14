@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3A5F">
+<title>ATLAS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="images/icon-192.png">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<style>
+:root{--navy:#1F3A5F;--navy2:#2B4C78;--orange:#C0622B;--bg:#F4F6F9;--card:#fff;--line:#E3E7ED;--text:#1B2430;--muted:#6B7280;--green:#1E7B4F;--greenbg:#E3F3EA;--amber:#9A5B00;--amberbg:#FBEFD9;--red:#B42318;--redbg:#FDE7E4;--blue:#1D5FA8;--bluebg:#E4EEFA;--violet:#5B45B0;--violetbg:#ECE8FB;--grey:#555;--greybg:#EEF0F3;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue);text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:18px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ib{background:none;border:0;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer;line-height:1}
+.badge-q{font-size:11px;background:var(--orange);color:#fff;border-radius:10px;padding:1px 7px}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;padding:8px 0 9px;font-size:11px;color:var(--muted);cursor:pointer}
+nav.tabs button span{display:block;font-size:20px;line-height:1.2}
+nav.tabs button.on{color:var(--navy);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.metric{background:var(--card);border-radius:var(--r);padding:12px 14px;border:1px solid var(--line);cursor:pointer}
+.metric b{display:block;font-size:24px;color:var(--navy)}
+.metric small{color:var(--muted)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
+.sec h2{font-size:14px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.sec a{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;min-height:52px}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis}
+.row .t small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid #A9B2BF;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;font-size:14px;color:#fff}
+.chk.done{background:var(--green);border-color:var(--green)}
+.pill{font-size:12px;padding:3px 9px;border-radius:20px;white-space:nowrap;font-weight:500}
+.p-green{background:var(--greenbg);color:var(--green)}.p-amber{background:var(--amberbg);color:var(--amber)}.p-red{background:var(--redbg);color:var(--red)}
+.p-blue{background:var(--bluebg);color:var(--blue)}.p-violet{background:var(--violetbg);color:var(--violet)}.p-grey{background:var(--greybg);color:var(--grey)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;margin-bottom:10px;outline:none}
+.search:focus,.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--navy2)}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;width:54px;height:54px;border-radius:50%;background:var(--orange);color:#fff;border:0;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:14px}
+.kv{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv span{color:var(--muted);width:118px;flex:none;font-size:13px}
+.kv b{flex:1;font-weight:500;word-break:break-word}
+.mini{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{flex:1;min-width:96px;text-align:center;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:500;cursor:pointer;font-size:14px;color:var(--text)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.org{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.dan{color:var(--red)}
+.hero-img{width:100%;border-radius:var(--r);border:1px solid var(--line);display:block;margin-bottom:12px;background:#fff}
+.pre{white-space:pre-line;word-break:break-word}
+.box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+details.box summary{cursor:pointer;font-weight:500}
+.sub{color:var(--muted);font-size:13px}
+.f{display:block;margin-bottom:12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
+.f textarea{min-height:90px;resize:vertical}
+.ov{position:fixed;inset:0;background:rgba(15,23,35,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 14px;font-size:17px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;display:flex;gap:14px;align-items:center;max-width:92vw}
+.toast button{background:none;border:0;color:#FFB385;font-weight:600;cursor:pointer}
+.banner{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:14px}
+.banner button{margin-left:auto}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--navy)}
+.login .box{width:100%;max-width:380px;padding:22px}
+.word{font-size:34px;font-weight:700;letter-spacing:6px;color:var(--navy);margin:0}
+.word+p{margin:2px 0 18px;color:var(--muted);font-size:13px}
+.err{color:var(--red);font-size:13px;margin:-4px 0 10px}
+.logo-link img{height:42px;transition:filter .2s}
+.logo-link:hover img{filter:brightness(.8)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none;background:#fff}
+.init{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+@media (prefers-color-scheme:dark){
+:root{--bg:#10151C;--card:#18202A;--line:#28323F;--text:#E8ECF1;--muted:#97A1AE;--greybg:#252E3A;--grey:#B9C1CC;--greenbg:#173A2A;--green:#6FD3A0;--amberbg:#3A2C12;--amber:#F2C072;--redbg:#3E1C1A;--red:#FF9A8E;--bluebg:#16304D;--blue:#8DBDF5;--violetbg:#2A2347;--violet:#C3B5FF}
+nav.tabs,.chip,.search,.btn,.f input,.f select,.f textarea,.chk,.box,.thumb,.hero-img{background:var(--card)}
+.chip.on,.btn.pri{background:var(--navy2);border-color:var(--navy2)}
+nav.tabs button.on{color:#9CC2F0}
+.metric b{color:#9CC2F0}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const APP_VERSION = '1.0.0';
+const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+             set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let CFG = LS.get('atlas_cfg', { url: '', token: '', sheetUrl: '' });
+let DB = LS.get('atlas_db', { Tasks: {}, Projects: {}, Clients: {}, Filings: {}, since: '' });
+let QUEUE = LS.get('atlas_queue', []);
+const ST = { tab: 'home', stack: [], taskF: 'Open', taskQ: '', projF: 'All', projQ: '', cliF: 'All', cliQ: '', syncing: false, newVer: '' };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const isoD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => isoD(new Date());
+const parseD = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtD(s) { const d = parseD(s); if (!d) return s || ''; return d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+function daysTo(s) { const d = parseD(s); if (!d) return null; const t = parseD(today()); return Math.round((d - t) / 864e5); }
+function money(v) { if (v === '' || v == null || isNaN(+v)) return v || ''; const n = +v; return (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN'); }
+function periodLabel(p) {
+  let m = /^(\d{4})-(\d{2})$/.exec(p || ''); if (m) return MON[+m[2] - 1] + ' ' + m[1];
+  m = /^(\d{4})-Q([1-4])$/.exec(p || ''); if (m) { const q = +m[2]; return MON[(q - 1) * 3] + '–' + MON[(q - 1) * 3 + 2] + ' ' + m[1]; }
+  return p || '';
+}
+function links(txt) { return String(txt || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.lastIndexOf('|'); const url = (i >= 0 ? l.slice(i + 1) : l).trim(); return { label: (i >= 0 ? l.slice(0, i) : url).trim(), url: /^https?:/i.test(url) ? url : 'https://' + url }; }); }
+function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
+const rows = name => Object.values(DB[name] || {}).filter(r => r.status !== 'Deleted' && r.kind !== 'Deleted' && !(name === 'Filings' && !r.client_id));
+function statusPill(s) {
+  const c = { Live: 'p-green', Done: 'p-green', 'In progress': 'p-blue', Open: 'p-amber', Planning: 'p-violet', Someday: 'p-grey' }[s] || 'p-grey';
+  return `<span class="pill ${c}">${esc(s || '—')}</span>`;
+}
+function initials(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
+function toast(msg, undo) {
+  const old = $('.toast'); if (old) old.remove();
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button>Undo</button>' : '');
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+  document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+function copy(txt) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied'), () => { prompt('Copy this', txt); }); }
+const saveDB = () => LS.set('atlas_db', DB);
+
+/* ---------- server ---------- */
+async function api(action, body) {
+  const res = await fetch(CFG.url, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: CFG.token }, body || {})) });
+  const j = await res.json();
+  if (!j.ok && j.error === 'auth') { logout(true); throw new Error('Session ended. Log in again.'); }
+  if (!j.ok) throw new Error(j.error || 'Something went wrong');
+  return j;
+}
+function mergeRows(name, head, list) {
+  DB[name] = DB[name] || {};
+  list.forEach(arr => { const o = {}; head.forEach((h, i) => o[h] = arr[i] == null ? '' : String(arr[i])); if (o.id) DB[name][o.id] = o; });
+}
+async function sync(full) {
+  if (ST.syncing || !CFG.token) return;
+  ST.syncing = true; paintTop();
+  try {
+    await flush();
+    const j = await api('sync', { since: full ? '' : DB.since });
+    if (j.full) ['Tasks', 'Projects', 'Clients', 'Filings'].forEach(n => DB[n] = {});
+    Object.keys(j.data).forEach(n => mergeRows(n, j.data[n].head, j.data[n].rows));
+    DB.since = j.now; saveDB();
+  } catch (e) { if (navigator.onLine) toast(e.message); }
+  ST.syncing = false; render();
+}
+let flushing = null;
+async function flush() {
+  if (!QUEUE.length || !CFG.token) return;
+  if (flushing) return flushing;
+  flushing = (async () => {
+    const items = QUEUE.slice();
+    try {
+      await api('saveMany', { items });
+      QUEUE = QUEUE.slice(items.length); LS.set('atlas_queue', QUEUE);
+    } catch (e) { /* stays queued; retried on next sync */ }
+    flushing = null; paintTop();
+  })();
+  return flushing;
+}
+function put(sheet, row) {
+  DB[sheet][row.id] = Object.assign({}, DB[sheet][row.id] || {}, row, { updated: new Date().toISOString() });
+  saveDB();
+  QUEUE.push({ sheet, row: DB[sheet][row.id] }); LS.set('atlas_queue', QUEUE);
+  setTimeout(flush, 300);
+}
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+/* ---------- task logic ---------- */
+function nthWeekday(y, m, n, wd) { const first = new Date(y, m, 1); let day = 1 + ((wd - first.getDay() + 7) % 7) + (n - 1) * 7; const last = new Date(y, m + 1, 0).getDate(); if (day > last) day -= 7; return new Date(y, m, day); }
+function nextDue(rep, fromIso) {
+  const ref = parseD(fromIso) && parseD(fromIso) > parseD(today()) ? parseD(fromIso) : parseD(today());
+  const [kind, a, b] = String(rep).split(':');
+  if (kind === 'nth') { for (let k = 0; k < 3; k++) { const d = nthWeekday(ref.getFullYear(), ref.getMonth() + k, +a, +b); if (d > ref) return isoD(d); } }
+  if (kind === 'monthly') { for (let k = 0; k < 3; k++) { const last = new Date(ref.getFullYear(), ref.getMonth() + k + 1, 0).getDate(); const d = new Date(ref.getFullYear(), ref.getMonth() + k, Math.min(+a, last)); if (d > ref) return isoD(d); } }
+  if (kind === 'weekly') { const d = new Date(ref); d.setDate(d.getDate() + 1 + ((+a - d.getDay() - 1 + 14) % 7)); return isoD(d); }
+  return '';
+}
+function repeatLabel(rep) {
+  const [kind, a, b] = String(rep || '').split(':'); const W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  if (kind === 'nth') return 'Every ' + ['', '1st', '2nd', '3rd', '4th', 'last'][+a] + ' ' + W[+b];
+  if (kind === 'monthly') return 'Every month on ' + a;
+  if (kind === 'weekly') return 'Every ' + W[+a];
+  return '';
+}
+function toggleTask(id) {
+  const t = DB.Tasks[id]; if (!t) return; const before = Object.assign({}, t);
+  if (t.status === 'Done') put('Tasks', { id, status: 'Open', done_on: '' });
+  else if (t.repeat) { put('Tasks', { id, due: nextDue(t.repeat, t.due), done_on: today(), status: 'Open' }); toast('Done. Next: ' + fmtD(DB.Tasks[id].due), () => { put('Tasks', before); render(); }); }
+  else { put('Tasks', { id, status: 'Done', done_on: today() }); toast('Task done', () => { put('Tasks', before); render(); }); }
+  render();
+}
+function dueInfo(t) {
+  if (t.status === 'Done') return t.done_on ? 'Done ' + fmtD(t.done_on) : 'Done';
+  const n = daysTo(t.due); if (n === null) return t.status === 'Someday' ? 'Someday' : 'No date';
+  if (n < 0) return `<span style="color:var(--red)">Overdue · ${fmtD(t.due)}</span>`;
+  if (n === 0) return '<span style="color:var(--orange)">Today</span>';
+  if (n === 1) return 'Tomorrow';
+  return fmtD(t.due);
+}
+function taskRow(t) {
+  const meta = [dueInfo(t), t.group || t.area, t.repeat ? '↻ ' + repeatLabel(t.repeat) : '', t.place].filter(Boolean).join(' · ');
+  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${t.status === 'Done' ? 'done' : ''}" data-act="tick" data-id="${esc(t.id)}">${t.status === 'Done' ? '✓' : ''}</div><div class="t"><b style="${t.status === 'Done' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}</b><small>${meta}</small></div></div>`;
+}
+
+/* ---------- GST and birthdays ---------- */
+function gstPending() {
+  const now = new Date(), out = [];
+  rows('Clients').filter(c => c.kind === 'GST').forEach(c => {
+    let period, due;
+    if (/quarter/i.test(c.filing)) { let q = Math.floor(now.getMonth() / 3) - 1, y = now.getFullYear(); if (q < 0) { q = 3; y--; } period = y + '-Q' + (q + 1); due = isoD(new Date(y, q * 3 + 3, 22)); }
+    else { let m = now.getMonth() - 1, y = now.getFullYear(); if (m < 0) { m = 11; y--; } period = y + '-' + pad(m + 1); due = isoD(new Date(now.getFullYear(), now.getMonth(), 20)); }
+    const done = rows('Filings').some(f => f.client_id === c.id && f.period === period && f.filed_on);
+    if (!done) out.push({ c, period, due });
+  });
+  return out.sort((a, b) => a.due.localeCompare(b.due));
+}
+function markFiled(cid, period) {
+  const ex = rows('Filings').find(f => f.client_id === cid && f.period === period);
+  put('Filings', ex ? { id: ex.id, filed_on: today() } : { id: newId('F'), client_id: cid, period, filed_on: today() });
+  toast(periodLabel(period) + ' marked filed'); render();
+}
+function birthdays() {
+  const t = parseD(today());
+  return rows('Clients').filter(c => c.dob).map(c => { const d = parseD(c.dob); let b = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (b < t) b = new Date(t.getFullYear() + 1, d.getMonth(), d.getDate()); return { c, days: Math.round((b - t) / 864e5), date: b }; })
+    .filter(x => x.days <= 7).sort((a, b) => a.days - b.days);
+}
+const waLink = (m, text) => { const n = String(m || '').replace(/\D/g, '').slice(-10); return n.length === 10 ? 'https://wa.me/91' + n + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
+
+/* ---------- views ---------- */
+function vHome() {
+  const open = rows('Tasks').filter(t => t.status === 'Open');
+  const soon = open.filter(t => { const n = daysTo(t.due); return n !== null && n <= 7; }).sort((a, b) => a.due.localeCompare(b.due));
+  const gst = gstPending(), bd = birthdays();
+  const live = rows('Projects').filter(p => p.status === 'Live' || p.status === 'In progress').length;
+  const h = new Date().getHours();
+  let s = `<div class="sub" style="margin:0 2px 12px">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+  <div class="grid">
+    <div class="metric" data-act="go" data-tab="tasks"><small>Open tasks</small><b>${open.length}</b></div>
+    <div class="metric" data-act="go" data-tab="clients" data-f="GST"><small>GST to file</small><b>${gst.length}</b></div>
+    <div class="metric" data-act="go" data-tab="projects"><small>Live projects</small><b>${live}</b></div>
+    <div class="metric" data-act="go" data-tab="clients"><small>Clients</small><b>${rows('Clients').length}</b></div>
+  </div>
+  <div class="sec"><h2>Due this week and overdue</h2><a href="#" data-act="go" data-tab="tasks">All tasks</a></div>
+  <div class="card">${soon.slice(0, 8).map(taskRow).join('') || '<div class="empty">Nothing due this week</div>'}</div>`;
+  if (gst.length) s += `<div class="sec"><h2>GST returns to file</h2></div><div class="card">${gst.map(g => `<div class="row" data-act="client" data-id="${esc(g.c.id)}"><div class="init p-blue">${esc(initials(g.c.name))}</div><div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' · overdue' : ''}</small></div><button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`).join('')}</div>`;
+  if (bd.length) s += `<div class="sec"><h2>Birthdays this week</h2></div><div class="card">${bd.map(b => { const w = waLink(b.c.mobile, 'Happy birthday ' + b.c.name.split(' ')[0] + '! Wishing you a wonderful year ahead. — Vaada and Associates'); return `<div class="row" data-act="client" data-id="${esc(b.c.id)}"><div class="init p-violet">${esc(initials(b.c.name))}</div><div class="t"><b>${esc(b.c.name)}</b><small>${b.days === 0 ? 'Today' : b.days === 1 ? 'Tomorrow' : fmtD(isoD(b.date))}</small></div>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Wish on WhatsApp</a>` : ''}</div>`; }).join('')}</div>`;
+  return s;
+}
+
+function vTasks() {
+  const F = ST.taskF, q = ST.taskQ.toLowerCase();
+  let list = rows('Tasks').filter(t => (F === 'Open' ? t.status === 'Open' : t.status === F) && (!q || (t.title + ' ' + t.notes + ' ' + t.group).toLowerCase().includes(q)));
+  let s = `<input class="search" placeholder="Search tasks" value="${esc(ST.taskQ)}" data-in="taskQ"><div class="chips">${['Open', 'Someday', 'Done'].map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="tf" data-f="${f}">${f}</span>`).join('')}</div>`;
+  if (F === 'Open') {
+    const groups = [['Overdue', t => daysTo(t.due) !== null && daysTo(t.due) < 0], ['This week', t => daysTo(t.due) !== null && daysTo(t.due) >= 0 && daysTo(t.due) <= 7], ['Later', t => daysTo(t.due) !== null && daysTo(t.due) > 7], ['No date', t => daysTo(t.due) === null]];
+    list.sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
+    groups.forEach(([name, fn]) => { const g = list.filter(fn); if (g.length) s += `<div class="sec"><h2>${name} · ${g.length}</h2></div><div class="card">${g.map(taskRow).join('')}</div>`; });
+    if (!list.length) s += '<div class="empty">No open tasks</div>';
+  } else {
+    list.sort((a, b) => (b.done_on || b.due || '').localeCompare(a.done_on || a.due || ''));
+    s += `<div class="card">${list.slice(0, 150).map(taskRow).join('') || '<div class="empty">Nothing here</div>'}</div>`;
+  }
+  return s + '<button class="fab" data-act="newtask" aria-label="Add task">+</button>';
+}
+
+const AREAS = ['All', 'Weave', 'Vaada', 'Family', "LET'S WEAVE", 'Personal'];
+function projRow(p) {
+  const img = p.image ? `<img class="thumb" src="images/${esc(p.image)}" alt="" loading="lazy">` : `<div class="init p-blue" style="border-radius:10px;width:46px;height:46px">${esc(initials(p.title))}</div>`;
+  return `<div class="row" data-act="project" data-id="${esc(p.id)}">${img}<div class="t"><b>${esc(p.title)}</b><small>${esc(p.type || p.group)}${p.date ? ' · ' + fmtD(p.date) : ''}</small></div>${statusPill(p.status)}</div>`;
+}
+function vProjects() {
+  const F = ST.projF, q = ST.projQ.toLowerCase();
+  const list = rows('Projects').filter(p => (F === 'All' || p.area === F) && (!q || (p.title + ' ' + p.summary + ' ' + p.notes).toLowerCase().includes(q))).sort((a, b) => (+a.order || 999) - (+b.order || 999));
+  let s = `<input class="search" placeholder="Search projects, links and notes" value="${esc(ST.projQ)}" data-in="projQ"><div class="chips">${AREAS.map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="pf" data-f="${esc(f)}">${esc(f)}</span>`).join('')}</div>`;
+  const groups = {}; list.forEach(p => { const g = (F === 'All' ? p.area + ' · ' : '') + (p.group || 'Other'); (groups[g] = groups[g] || []).push(p); });
+  Object.keys(groups).forEach(g => s += `<div class="sec"><h2>${esc(g)} · ${groups[g].length}</h2></div><div class="card">${groups[g].map(projRow).join('')}</div>`);
+  if (!list.length) s += '<div class="empty">No projects found</div>';
+  return s + '<button class="fab" data-act="newproject" aria-label="Add project">+</button>';
+}
+
+function vClients() {
+  const F = ST.cliF, q = ST.cliQ.toLowerCase();
+  const list = rows('Clients').filter(c => (F === 'All' || c.kind === F) && (!q || [c.name, c.pan, c.gstin, c.mobile, c.id, c.email].join(' ').toLowerCase().includes(q))).sort((a, b) => a.id.localeCompare(b.id));
+  const pend = new Set(gstPending().map(g => g.c.id));
+  let s = `<input class="search" placeholder="Search name, PAN, GSTIN or mobile" value="${esc(ST.cliQ)}" data-in="cliQ"><div class="chips">${['All', 'ITR', 'GST'].map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="cf" data-f="${f}">${f}</span>`).join('')}</div>`;
+  s += `<div class="card">${list.map(c => `<div class="row" data-act="client" data-id="${esc(c.id)}"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}">${esc(initials(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${esc(c.id)} · ${esc(c.kind === 'GST' ? c.gstin : c.pan)}${c.mobile ? ' · ' + esc(c.mobile) : ''}</small></div>${pend.has(c.id) ? '<span class="pill p-amber">To file</span>' : ''}</div>`).join('') || '<div class="empty">No clients found</div>'}</div>`;
+  return s + '<button class="fab" data-act="newclient" aria-label="Add client">+</button>';
+}
+
+function vMore() {
+  const fam = rows('Projects').filter(p => p.area === 'Family').sort((a, b) => (+a.order) - (+b.order));
+  const vid = rows('Projects').filter(p => p.area === "LET'S WEAVE").sort((a, b) => (+a.order) - (+b.order));
+  const openFor = title => rows('Tasks').filter(t => t.status === 'Open' && t.group === title).length;
+  return `<div class="sec"><h2>Nitish and family</h2></div><div class="card">${fam.map(p => `<div class="row" data-act="project" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.title)}</b><small>${openFor(p.title)} open tasks</small></div><span class="sub">›</span></div>`).join('')}</div>
+  <div class="sec"><h2>LET'S WEAVE</h2></div><div class="card">${vid.map(projRow).join('')}</div>
+  <div class="sec"><h2>Settings</h2></div><div class="card">
+    <div class="row" data-act="settings"><div class="t"><b>Settings and about</b><small>PIN, sync, upgrade, Google Sheet</small></div><span class="sub">›</span></div>
+  </div>`;
+}
+
+function vSettings() {
+  return `<div class="box" style="text-align:center;margin-bottom:14px"><a class="logo-link" href="https://weavesolution.com/" target="_blank" rel="noopener"><img src="https://weavesolution.com/assets/logo.png" alt="Weave Solutions"></a>
+    <div class="sub" style="margin-top:8px">ATLAS · All Tasks, Links, Accounts and Schedules<br>Made by Weave Solutions, Raipur · version ${APP_VERSION}</div></div>
+  <div class="card">
+    <div class="row" data-act="fullsync"><div class="t"><b>Full refresh</b><small>Reload everything from the Google Sheet</small></div></div>
+    ${CFG.sheetUrl ? `<a class="row" href="${esc(safeUrl(CFG.sheetUrl))}" target="_blank" rel="noopener" style="color:inherit"><div class="t"><b>Open Google Sheet</b><small>Edit data directly; the app picks changes up on sync</small></div></a>` : ''}
+    <div class="row" data-act="pin"><div class="t"><b>Change PIN</b><small>Used to log in on any phone</small></div></div>
+    <div class="row" data-act="upgrade"><div class="t"><b>Upgrade to latest version</b><small>Clears the cached app and reloads</small></div></div>
+    <div class="row" data-act="logout"><div class="t"><b style="color:var(--red)">Log out</b><small>Removes data saved on this phone</small></div></div>
+  </div>
+  <div class="sub" style="margin:12px 4px">${QUEUE.length ? QUEUE.length + ' change(s) waiting to sync. ' : 'All changes synced. '}Last sync: ${DB.since ? new Date(DB.since).toLocaleString('en-IN') : 'never'}</div>`;
+}
+
+function vProject(id) {
+  const p = DB.Projects[id]; if (!p) return '<div class="empty">Not found</div>';
+  const rel = rows('Tasks').filter(t => t.group === p.title).sort((a, b) => (a.status === 'Done') - (b.status === 'Done') || (a.due || '9').localeCompare(b.due || '9'));
+  const lk = links(p.links);
+  let s = p.image ? `<img class="hero-img" src="images/${esc(p.image)}" alt="${esc(p.title)}">` : '';
+  s += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="flex:1"><div style="font-size:20px;font-weight:600">${esc(p.title)}</div><div class="sub">${esc([p.area, p.type, p.date ? fmtD(p.date) : ''].filter(Boolean).join(' · '))}</div></div>
+    <select data-act="pstatus" data-id="${esc(p.id)}" class="mini" style="padding:6px">${['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done'].map(o => `<option ${o === p.status ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+  if (p.summary) s += `<div class="box pre" style="margin:10px 0">${esc(p.summary)}</div>`;
+  if (lk.length) s += `<div class="btns">${lk.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>`;
+  if (p.notes) s += `<details class="box" style="margin:10px 0"><summary>Notes and logins</summary><div class="pre" style="margin-top:10px">${esc(p.notes)}</div></details>`;
+  s += `<div class="sec"><h2>Tasks · ${rel.filter(t => t.status === 'Open').length} open</h2><a href="#" data-act="newtask" data-group="${esc(p.title)}" data-area="${esc(p.area)}">Add task</a></div><div class="card">${rel.map(taskRow).join('') || '<div class="empty">No tasks yet</div>'}</div>`;
+  s += `<div class="btns"><button class="btn" data-act="editproject" data-id="${esc(p.id)}">Edit project</button></div>`;
+  return s;
+}
+
+function vClient(id) {
+  const c = DB.Clients[id]; if (!c) return '<div class="empty">Not found</div>';
+  const fil = rows('Filings').filter(f => f.client_id === id).sort((a, b) => b.period.localeCompare(a.period));
+  const wa = waLink(c.mobile);
+  const kv = (k, v, cp) => v ? `<div class="kv"><span>${k}</span><b>${esc(v)}</b>${cp ? `<button class="mini" data-act="copy" data-v="${esc(v)}">Copy</button>` : ''}</div>` : '';
+  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}" style="width:52px;height:52px;font-size:17px">${esc(initials(c.name))}</div><div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(c.id)} · ${esc(c.kind)}${c.filing ? ' · ' + esc(c.filing) : ''}${c.fees ? ' · ' + money(c.fees) : ''}</div></div></div>`;
+  s += `<div class="btns">${c.mobile ? `<a class="btn" href="tel:${esc(c.mobile)}">Call</a>` : ''}${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.email ? `<a class="btn" href="mailto:${esc(c.email)}">Email</a>` : ''}</div>`;
+  s += `<div class="card">${kv('GSTIN', c.gstin, 1)}${kv('PAN', c.pan, 1)}${kv('User ID', c.user_id, 1)}${kv('Mobile', c.mobile, 1)}${kv('Email', c.email, 1)}${kv('Date of birth', c.dob ? fmtD(c.dob) + ' ' + c.dob.slice(0, 4) : '')}${kv('Address', c.address)}</div>`;
+  s += `<div class="sec"><h2>Logins and IDs</h2></div><div class="card" id="secrets"><div class="row" data-act="secrets" data-id="${esc(c.id)}"><div class="t"><b>Show passwords and Aadhaar</b><small>Fetched from the sheet only when you tap</small></div><span class="sub">🔒</span></div></div>`;
+  s += `<div class="sec"><h2>Google Drive</h2></div><div class="btns">${[['Client folder', c.drive], ['Documents', c.docs_folder], ['Returns', c.returns_folder]].filter(x => safeUrl(x[1])).map(x => `<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join('') || '<span class="sub">No folders saved</span>'}</div>`;
+  if (c.notes) s += `<div class="box pre" style="margin-bottom:8px">${esc(c.notes)}</div>`;
+  s += `<div class="sec"><h2>Filing history · ${fil.length}</h2><a href="#" data-act="newfiling" data-id="${esc(c.id)}">Add</a></div><div class="card">${fil.map(f => {
+    const docs = String(f.docs || '').split('\n').map(x => x.trim()).filter(safeUrl);
+    const amt = f.amount ? (c.kind === 'GST' ? 'Taxable ' : 'Income ') + money(f.amount) : '';
+    return `<div class="row" data-act="filing" data-id="${esc(f.id)}"><div class="t"><b>${esc(periodLabel(f.period))}</b><small>${[amt, f.tax_paid ? 'Tax ' + money(f.tax_paid) : '', f.docs_issued ? f.docs_issued + ' docs' : '', f.fees ? 'Fees ' + money(f.fees) : ''].filter(Boolean).join(' · ')}</small>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${safeUrl(f.folder) ? `<a class="mini" href="${esc(f.folder)}" target="_blank" rel="noopener">Folder ↗</a>` : ''}${docs.map((u, i) => `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">Doc ${i + 1}</a>`).join('')}</div></div>
+      ${f.filed_on ? `<span class="pill p-green">Filed ${fmtD(f.filed_on)}</span>` : '<span class="pill p-grey">Recorded</span>'}</div>`;
+  }).join('') || '<div class="empty">No filings recorded</div>'}</div>`;
+  s += `<div class="btns"><button class="btn" data-act="editclient" data-id="${esc(c.id)}">Edit client</button></div>`;
+  return s;
+}
+
+async function showSecrets(id) {
+  const box = $('#secrets'); if (!box) return;
+  box.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const j = await api('secret', { client_id: id });
+    box.innerHTML = (j.items.map(it => `<div class="kv"><span>${esc(it.field)}</span><b>${esc(it.value)}</b><button class="mini" data-act="copy" data-v="${esc(it.value)}">Copy</button></div>`).join('') || '<div class="empty">Nothing saved yet</div>') +
+      `<div class="row" data-act="editsecret" data-id="${esc(id)}"><div class="t"><b style="color:var(--blue)">Add or change a login</b></div></div>`;
+  } catch (e) { box.innerHTML = `<div class="empty">${esc(navigator.onLine ? e.message : 'Connect to the internet to see logins')}</div>`; }
+}
+
+/* ---------- forms ---------- */
+function form(title, fields, row, onSave, onDelete) {
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3>${fields.map(([k, label, type, opts]) => {
+    const v = row[k] == null ? '' : row[k];
+    let inp;
+    if (type === 'textarea') inp = `<textarea name="${k}">${esc(v)}</textarea>`;
+    else if (type === 'select') inp = `<select name="${k}">${opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+    else inp = `<input name="${k}" type="${type || 'text'}" value="${esc(v)}" ${type === 'tel' ? 'inputmode="numeric"' : ''}>`;
+    return `<div class="f"><label>${esc(label)}</label>${inp}</div>`;
+  }).join('')}<div class="err" hidden></div><div class="btns"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="save">Save</button></div>${onDelete ? '<div class="btns"><button class="btn dan" data-x="del">Delete</button></div>' : ''}</div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.dataset.x === 'cancel') close();
+    if (e.target.dataset.x === 'del' && confirm('Delete this?')) { onDelete(); close(); }
+    if (e.target.dataset.x === 'save') {
+      const data = {}; ov.querySelectorAll('[name]').forEach(el => data[el.name] = el.value.trim());
+      const err = onSave(data);
+      if (err) { const eb = ov.querySelector('.err'); eb.textContent = err; eb.hidden = false; return; }
+      close();
+    }
+  });
+  const first = ov.querySelector('input,textarea'); if (first && !row.id) setTimeout(() => first.focus(), 50);
+}
+const REPEATS = [['', 'Does not repeat'], ['weekly:0', 'Every Sunday'], ['monthly:1', 'Every month on 1st'], ['monthly:15', 'Every month on 15th'], ['monthly:20', 'Every month on 20th'], ['nth:1:0', 'Every 1st Sunday'], ['nth:2:0', 'Every 2nd Sunday'], ['nth:3:0', 'Every 3rd Sunday'], ['nth:4:0', 'Every 4th Sunday']];
+function groupOptions() { return [''].concat([...new Set(rows('Projects').filter(p => ['Family', 'Vaada', 'Weave', 'Personal', "LET'S WEAVE"].includes(p.area)).map(p => p.title).concat(rows('Tasks').map(t => t.group)).filter(Boolean))].sort()); }
+function openTaskForm(t, preset) {
+  const row = t || Object.assign({ status: 'Open', area: 'Personal', due: today() }, preset || {});
+  const reps = REPEATS.slice(); if (row.repeat && !reps.some(r => r[0] === row.repeat)) reps.push([row.repeat, repeatLabel(row.repeat)]);
+  form(t ? 'Edit task' : 'New task', [['title', 'Task', 'text'], ['due', 'Due date', 'date'], ['repeat', 'Repeat', 'select', reps], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Project or section', 'select', groupOptions()], ['place', 'Place', 'text'], ['notes', 'Notes', 'textarea'], ['status', 'Status', 'select', ['Open', 'Someday', 'Done']]], row,
+    d => { if (!d.title) return 'Enter the task'; put('Tasks', Object.assign({ id: row.id || newId('T') }, d, { done_on: d.status === 'Done' ? (row.done_on || today()) : '' })); render(); },
+    t ? () => { put('Tasks', { id: t.id, status: 'Deleted' }); render(); } : null);
+}
+function openProjectForm(p) {
+  const row = p || { status: 'Open', area: ST.projF === 'All' ? 'Weave' : ST.projF, order: 999 };
+  form(p ? 'Edit project' : 'New project', [['title', 'Name', 'text'], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Group', 'text'], ['type', 'Type', 'text'], ['status', 'Status', 'select', ['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done']], ['date', 'Date', 'date'], ['summary', 'Summary', 'textarea'], ['links', 'Links (one per line: Label | https://...)', 'textarea'], ['notes', 'Notes and logins', 'textarea'], ['image', 'Image file in images folder', 'text']], row,
+    d => { if (!d.title) return 'Enter a name'; put('Projects', Object.assign({ id: row.id || newId('P'), order: row.order || 999 }, d)); render(); },
+    p ? () => { put('Projects', { id: p.id, status: 'Deleted' }); back(); } : null);
+}
+function nextClientId(kind) { const n = rows('Clients').concat(Object.values(DB.Clients)).filter(c => c.id.startsWith(kind)).map(c => +c.id.slice(3) || 0); return kind + pad3((n.length ? Math.max(...n) : 0) + 1); }
+const pad3 = n => String(n).padStart(3, '0');
+function openClientForm(c) {
+  const row = c || { kind: ST.cliF === 'GST' ? 'GST' : 'ITR', filing: ST.cliF === 'GST' ? 'Monthly' : 'Yearly' };
+  form(c ? 'Edit client' : 'New client', [['kind', 'Type', 'select', ['ITR', 'GST']], ['name', 'Name or trade name', 'text'], ['pan', 'PAN', 'text'], ['gstin', 'GSTIN', 'text'], ['mobile', 'Mobile', 'tel'], ['email', 'Email', 'email'], ['dob', 'Date of birth', 'date'], ['address', 'Address', 'text'], ['filing', 'Filing', 'select', ['Yearly', 'Monthly', 'Quarterly']], ['fees', 'Fees (₹)', 'tel'], ['user_id', 'Portal user ID', 'text'], ['drive', 'Client folder link', 'url'], ['docs_folder', 'Documents folder link', 'url'], ['returns_folder', 'Returns folder link', 'url'], ['notes', 'Notes', 'textarea']], row,
+    d => { if (!d.name) return 'Enter a name'; if (d.gstin && d.gstin.length !== 15) return 'A GSTIN has 15 characters'; if (d.pan && !/^[A-Z]{5}\d{4}[A-Z]$/i.test(d.pan)) return 'Check the PAN format'; d.pan = d.pan.toUpperCase(); d.gstin = d.gstin.toUpperCase();
+      const id = row.id || nextClientId(d.kind); put('Clients', Object.assign({ id }, d)); if (!row.id) push('client', id); else render(); },
+    c ? () => { put('Clients', { id: c.id, kind: 'Deleted' }); back(); } : null);
+}
+function openFilingForm(f, cid) {
+  const c = DB.Clients[cid || f.client_id] || {};
+  const row = f || { client_id: cid, filed_on: today(), period: c.kind === 'ITR' ? 'FY ' + (new Date().getFullYear() - 1) + '-' + String(new Date().getFullYear()).slice(2) : gstPending().find(g => g.c.id === cid)?.period || '' };
+  form(f ? 'Edit filing' : 'Add filing', [['period', c.kind === 'GST' ? 'Period (2026-11 or 2026-Q3)' : 'Year (FY 2025-26)', 'text'], ['filed_on', 'Filed on', 'date'], ['amount', c.kind === 'GST' ? 'Taxable value (₹)' : 'Income declared (₹)', 'tel'], ['tax_paid', 'Tax paid (₹)', 'text'], ['fees', 'Fees charged (₹)', 'tel'], ['docs_issued', 'Documents issued', 'tel'], ['folder', 'Folder link', 'url'], ['docs', 'File links (one per line)', 'textarea'], ['notes', 'Notes', 'textarea']], row,
+    d => { if (!d.period) return 'Enter the period'; put('Filings', Object.assign({ id: row.id || newId('F'), client_id: row.client_id }, d)); render(); },
+    f ? () => { put('Filings', { id: f.id, client_id: '' }); render(); } : null);
+}
+function openSecretForm(cid) {
+  const c = DB.Clients[cid];
+  form('Add or change a login', [['field', 'What', 'select', c.kind === 'GST' ? ['GST password', 'E-way bill password', 'Other'] : ['ITR password', 'AIS/TIS password', 'Aadhaar', 'Other']], ['value', 'Value', 'text']], {},
+    d => { if (!d.value) return 'Enter the value'; api('saveSecret', { client_id: cid, field: d.field, value: d.value }).then(() => { toast('Saved'); showSecrets(cid); }, e => toast(e.message)); });
+}
+function openPinForm() {
+  form('Change PIN', [['oldPin', 'Current PIN', 'password'], ['newPin', 'New PIN (4 to 8 digits)', 'password']], {},
+    d => { if (!/^\d{4,8}$/.test(d.newPin)) return 'PIN must be 4 to 8 digits'; api('setPin', d).then(() => toast('PIN changed'), e => toast(e.message)); });
+}
+
+/* ---------- shell ---------- */
+const TABS = [['home', '⌂', 'Home'], ['tasks', '☑', 'Tasks'], ['projects', '▦', 'Projects'], ['clients', '☺', 'Clients'], ['more', '⋯', 'More']];
+function title() {
+  const top = ST.stack[ST.stack.length - 1];
+  if (top) return top.v === 'project' ? (DB.Projects[top.id] || {}).title : top.v === 'client' ? (DB.Clients[top.id] || {}).name : 'Settings';
+  return { home: 'ATLAS', tasks: 'Tasks', projects: 'Projects', clients: 'Clients', more: 'More' }[ST.tab];
+}
+function paintTop() {
+  const el = $('.top'); if (!el) return;
+  el.innerHTML = `${ST.stack.length ? '<button class="ib" data-act="back" aria-label="Back">‹</button>' : ''}<h1>${esc(title() || '')}</h1>${QUEUE.length ? `<span class="badge-q">${QUEUE.length} to sync</span>` : ''}<button class="ib" data-act="sync" aria-label="Sync" style="${ST.syncing ? 'opacity:.5' : ''}">${ST.syncing ? '…' : '⟳'}</button>`;
+}
+function render() {
+  if (!CFG.token) return renderLogin();
+  if (!$('main')) $('#app').innerHTML = '<div class="top"></div><main></main><nav class="tabs"></nav>';
+  paintTop();
+  const top = ST.stack[ST.stack.length - 1];
+  let html = top ? (top.v === 'project' ? vProject(top.id) : top.v === 'client' ? vClient(top.id) : vSettings())
+    : { home: vHome, tasks: vTasks, projects: vProjects, clients: vClients, more: vMore }[ST.tab]();
+  if (ST.newVer) html = `<div class="banner">Version ${esc(ST.newVer)} is ready<button class="mini" data-act="upgrade">Upgrade</button></div>` + html;
+  const m = $('main'); const focused = document.activeElement && document.activeElement.dataset.in;
+  const pos = focused ? document.activeElement.selectionStart : 0;
+  m.innerHTML = html;
+  if (focused) { const el = m.querySelector(`[data-in="${focused}"]`); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  $('nav.tabs').innerHTML = TABS.map(([k, i, l]) => `<button class="${ST.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
+}
+function push(v, id) { ST.stack.push({ v, id }); history.pushState({ d: ST.stack.length }, ''); render(); window.scrollTo(0, 0); }
+function back() { if (ST.stack.length) { ST.stack.pop(); render(); } }
+window.addEventListener('popstate', () => { if (ST.stack.length) back(); });
+
+let LOGIN_URL = '';
+function renderLogin(msg) {
+  $('#app').innerHTML = `<div class="login"><div class="box"><p class="word">ATLAS</p><p>All Tasks, Links, Accounts and Schedules</p>
+    ${CFG.url ? '' : '<div class="f"><label>Apps Script web app URL</label><input id="lu" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(LOGIN_URL) + '"></div>'}
+    <div class="f"><label>PIN</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></div>
+    <div class="err" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div>
+    <button class="btn pri" style="width:100%" id="lb">Log in</button>
+    ${CFG.url ? '<div style="text-align:center;margin-top:12px"><a href="#" id="lc" class="sub">Use a different Apps Script URL</a></div>' : ''}</div></div>`;
+  const go = async () => {
+    const url = CFG.url || ($('#lu').value || '').trim(), pin = $('#lp').value.trim(); LOGIN_URL = url;
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) return renderLogin('Paste the web app URL that ends in /exec');
+    if (!pin) return renderLogin('Enter your PIN');
+    $('#lb').textContent = 'Logging in…';
+    try {
+      const res = await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'login', pin }) }); const j = await res.json();
+      if (!j.ok) return renderLogin(j.error || 'Could not log in');
+      CFG = { url, token: j.token, sheetUrl: j.sheetUrl || '' }; LS.set('atlas_cfg', CFG);
+      DB.since = ''; $('#app').innerHTML = ''; render(); sync(true);
+    } catch (e) { renderLogin('Could not reach the Apps Script. Check the URL and your internet.'); }
+  };
+  $('#lb').onclick = go; $('#lp').onkeydown = e => { if (e.key === 'Enter') go(); };
+  if ($('#lc')) $('#lc').onclick = e => { e.preventDefault(); CFG.url = ''; LS.set('atlas_cfg', CFG); renderLogin(); };
+}
+function logout(keepUrl) {
+  if (CFG.token && !keepUrl) api('logout').catch(() => {});
+  CFG = { url: CFG.url, token: '', sheetUrl: '' }; LS.set('atlas_cfg', CFG);
+  if (!keepUrl) { DB = { Tasks: {}, Projects: {}, Clients: {}, Filings: {}, since: '' }; saveDB(); QUEUE = []; LS.set('atlas_queue', QUEUE); }
+  ST.stack = []; renderLogin(keepUrl ? 'Your session ended. Log in again.' : '');
+}
+async function upgrade() {
+  try { if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+    if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+  location.replace(location.pathname + '?v=' + Date.now());
+}
+async function checkVersion() {
+  try { const m = await (await fetch('manifest.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (m.version && m.version !== APP_VERSION && m.version.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0) { ST.newVer = m.version; render(); } } catch (e) {}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
+  if (el.tagName === 'SELECT') return;
+  switch (a) {
+    case 'tab': ST.tab = el.dataset.tab; ST.stack = []; render(); window.scrollTo(0, 0); break;
+    case 'go': ST.tab = el.dataset.tab; ST.stack = []; if (el.dataset.f) ST.cliF = el.dataset.f; render(); window.scrollTo(0, 0); break;
+    case 'back': history.back(); break;
+    case 'sync': sync(false); break;
+    case 'fullsync': sync(true); break;
+    case 'tick': e.stopPropagation(); toggleTask(id); break;
+    case 'task': if (!e.target.closest('[data-act="tick"]')) openTaskForm(DB.Tasks[id]); break;
+    case 'newtask': openTaskForm(null, el.dataset.group ? { group: el.dataset.group, area: el.dataset.area } : null); break;
+    case 'tf': ST.taskF = el.dataset.f; render(); break;
+    case 'pf': ST.projF = el.dataset.f; render(); break;
+    case 'cf': ST.cliF = el.dataset.f; render(); break;
+    case 'project': push('project', id); break;
+    case 'client': if (!e.target.closest('[data-act="filed"],a')) push('client', id); break;
+    case 'filed': e.stopPropagation(); markFiled(id, el.dataset.p); break;
+    case 'newproject': openProjectForm(null); break;
+    case 'editproject': openProjectForm(DB.Projects[id]); break;
+    case 'newclient': openClientForm(null); break;
+    case 'editclient': openClientForm(DB.Clients[id]); break;
+    case 'newfiling': openFilingForm(null, id); break;
+    case 'filing': if (!e.target.closest('a')) openFilingForm(DB.Filings[id]); break;
+    case 'secrets': showSecrets(id); break;
+    case 'editsecret': openSecretForm(id); break;
+    case 'copy': e.stopPropagation(); copy(el.dataset.v); break;
+    case 'settings': push('settings'); break;
+    case 'pin': openPinForm(); break;
+    case 'upgrade': upgrade(); break;
+    case 'logout': if (confirm('Log out of ATLAS on this phone?')) logout(false); break;
+  }
+});
+document.addEventListener('change', e => { const el = e.target; if (el.dataset.act === 'pstatus') { put('Projects', { id: el.dataset.id, status: el.value }); toast('Status saved'); } });
+document.addEventListener('input', e => { const k = e.target.dataset.in; if (k) { ST[k] = e.target.value; render(); } });
+window.addEventListener('online', () => sync(false));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CFG.token) sync(false); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+if (CFG.token) sync(false);
+checkVersion();
+</script>
+</body>
+</html>
