@@ -111,12 +111,12 @@ html[data-theme=dark] :is(nav.tabs,.chip,.search,.btn,.f input,.f select,.f text
 html[data-theme=dark] .chip.on{background:var(--orange);border-color:var(--orange)}
 html[data-theme=dark] .btn.pri,html[data-theme=dark] .mini.org{background:var(--orange)}
 .chk{position:relative;overflow:hidden;-webkit-touch-callout:none;touch-action:none}
-.chk.holding::before{content:'';position:absolute;inset:0;background:var(--ok);transform:scaleY(0);transform-origin:bottom;animation:fillup .7s linear forwards}
-@keyframes fillup{to{transform:scaleY(1)}}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;animation:blink 2.4s ease-in-out infinite}
 .dot.ok{background:#3DDC84}.dot.busy{background:#F5B400;animation-duration:.8s}.dot.err{background:#FF5A4E;animation-duration:.6s}
 @keyframes blink{50%{opacity:.25}}
 .offl{font-size:11px;color:#FFB3AC}
+.cogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cogrid .chip{text-align:center;padding:8px 4px;overflow:hidden;text-overflow:ellipsis}
 .chip.cc{border-color:var(--line)}
 .chip.cc::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cc);margin-right:6px;vertical-align:1px}
 .chip.cc.on,html[data-theme=dark] .chip.cc.on{background:var(--cc);border-color:var(--cc);color:#fff}
@@ -129,7 +129,7 @@ html[data-theme=dark] .btn.pri,html[data-theme=dark] .mini.org{background:var(--
 <div id="app"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const TABLES = ['Tasks', 'Projects', 'Clients', 'Filings', 'ProjectClients', 'Ledger'];
 const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
              set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -138,7 +138,8 @@ let CFG = LS.get('atlas_cfg', { url: '', token: '', sheetUrl: '' });
 let DB = Object.assign(emptyDB(), LS.get('atlas_db_v3', {}));
 let QUEUE = LS.get('atlas_queue', []);
 const ST = { tab: 'home', stack: [], quick: '', q: '', co: 'Weave', vidF: 'Pending', taskF: 'Open', syncing: false, newVer: '', sync: 'ok', showDone: {} };
-const COS = [['Weave', 'Weave Solutions', '#D9692B'], ['Vaada', 'Vaada and Associates', '#6A4BC4'], ['Family', 'Family', '#C0397B'], ["LET'S WEAVE", "LET'S WEAVE", '#B42318'], ['Personal', 'Personal', '#1D5FA8'], ['BDA', 'BDA', '#5B6470']];
+const COS = [['Weave', 'Weave Solutions', '#D9692B', 'Weave'], ['Vaada', 'Vaada and Associates', '#6A4BC4', 'Vaada'], ["LET'S WEAVE", "LET'S WEAVE", '#B42318', "LET'S WEAVE"], ['Family', 'Family', '#C0397B', 'Family'], ['BDA', 'BDA', '#5B6470', 'BDA'], ['Personal', 'Personal', '#1D5FA8', 'Personal']];
+const CODES = { 1: 'Weave', 2: 'Vaada', 3: "LET'S WEAVE", 4: 'Family', 5: 'BDA' };
 const TASKS_ONLY = ['Personal', 'BDA'];
 let THEME = LS.get('atlas_theme', 'auto');
 const darkMQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -210,7 +211,8 @@ async function api(action, body) {
 }
 function mergeRows(name, head, list) { DB[name] = DB[name] || {}; list.forEach(arr => { const o = {}; head.forEach((h, i) => o[h] = arr[i] == null ? '' : String(arr[i])); if (o.id) DB[name][o.id] = o; }); }
 let retryT = null;
-function retryLater() { clearTimeout(retryT); retryT = setTimeout(() => { QUEUE.length ? flush() : sync(false); }, 20000); }
+let retryWait = 20000, lastSync = 0;
+function retryLater() { clearTimeout(retryT); if (!navigator.onLine) return; retryT = setTimeout(() => { QUEUE.length ? flush() : sync(false); }, retryWait); retryWait = Math.min(retryWait * 2, 300000); }
 async function sync(full) {
   if (ST.syncing || !CFG.token) return;
   ST.syncing = true; ST.sync = 'busy'; paintTop();
@@ -219,7 +221,7 @@ async function sync(full) {
     const j = await api('sync', { since: full ? '' : DB.since });
     if (j.full) TABLES.forEach(n => DB[n] = {});
     Object.keys(j.data).forEach(n => mergeRows(n, j.data[n].head, j.data[n].rows));
-    DB.since = j.now; saveDB(); ST.sync = QUEUE.length ? 'err' : 'ok';
+    DB.since = j.now; saveDB(); ST.sync = QUEUE.length ? 'err' : 'ok'; retryWait = 20000; lastSync = Date.now();
   } catch (e) { ST.sync = 'err'; retryLater(); }
   ST.syncing = false; render();
 }
@@ -228,15 +230,16 @@ async function flush() {
   if (!QUEUE.length || !CFG.token) return;
   if (flushing) return flushing;
   ST.sync = 'busy'; paintTop();
-  flushing = (async () => { const items = QUEUE.slice(); try { await api('saveMany', { items }); QUEUE = QUEUE.slice(items.length); LS.set('atlas_queue', QUEUE); ST.sync = QUEUE.length ? 'busy' : 'ok'; if (QUEUE.length) setTimeout(flush, 200); } catch (e) { ST.sync = 'err'; retryLater(); } flushing = null; paintTop(); })();
+  flushing = (async () => { const items = QUEUE.slice(); try { await api('saveMany', { items }); QUEUE = QUEUE.slice(items.length); LS.set('atlas_queue', QUEUE); ST.sync = QUEUE.length ? 'busy' : 'ok'; retryWait = 20000; if (QUEUE.length) setTimeout(flush, 200); } catch (e) { ST.sync = 'err'; retryLater(); } flushing = null; paintTop(); })();
   return flushing;
 }
 function put(sheet, row) {
   DB[sheet] = DB[sheet] || {};
   DB[sheet][row.id] = Object.assign({}, DB[sheet][row.id] || {}, row, { updated: new Date().toISOString() });
   saveDB(); QUEUE.push({ sheet, row: DB[sheet][row.id] }); LS.set('atlas_queue', QUEUE);
-  setTimeout(flush, 300);
+  clearTimeout(flushT); flushT = setTimeout(flush, 1500); ST.sync = 'busy'; paintTop();
 }
+let flushT = null;
 
 /* ---------- GST and ITR (automatic tasks) ---------- */
 function gstClients() { const ids = new Set(engsOf(GST).map(e => e.client_id)); rows('Clients').filter(c => c.kind === 'GST').forEach(c => ids.add(c.id)); return [...ids].map(CL).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name)); }
@@ -324,10 +327,20 @@ function taskRow(t) {
   if (t.auto && (t.kind === 'ren' || t.kind === 'lead')) return `<div class="row" data-act="auto" data-id="${esc(t.id)}"><div class="chk auto">${t.kind === 'ren' ? '₹' : '☎'}</div><div class="t"><b>${esc(t.title)}</b><small>${dueInfo(t)} · ${t.kind === 'ren' ? 'renewal ' + money(DB.ProjectClients[t.eid].fee) : 'lead'}</small></div><span class="pill p-org">Auto</span></div>`;
   if (t.auto) return `<div class="row" data-act="auto" data-id="${esc(t.id)}"><div class="chk auto">${t.clients.length}</div><div class="t"><b>${esc(t.title)}</b><small>${dueInfo(t)} · due ${fmtD(t.realDue)} · ${t.clients.length} ${t.clients.length === 1 ? 'client' : 'clients'} left</small></div><span class="pill p-org">Auto</span></div>`;
   const meta = [dueInfo(t), esc(where(t)), t.repeat ? '↻ ' + repeatLabel(t.repeat) : ''].filter(Boolean).join(' · '), open = t.status !== 'Done';
-  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${open ? '' : 'done'}" data-act="tick" data-id="${esc(t.id)}">${open ? '' : '✓'}</div><div class="t"><b style="${open ? '' : 'text-decoration:line-through;color:var(--muted)'}">${esc(t.title)}</b><small>${meta}</small></div>${open ? `<button class="ic" data-act="snooze" data-id="${esc(t.id)}" aria-label="Snooze">⏰</button><button class="ic star ${t.star === '1' ? 'on' : ''}" data-act="star" data-id="${esc(t.id)}" aria-label="Star">${t.star === '1' ? '★' : '☆'}</button>` : ''}</div>`;
+  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${open ? '' : 'done'}" data-act="task" data-id="${esc(t.id)}">${open ? '' : '✓'}</div><div class="t"><b style="${open ? '' : 'text-decoration:line-through;color:var(--muted)'}">${esc(t.title)}</b><small>${meta}</small></div>${open ? `<button class="ic" data-act="snooze" data-id="${esc(t.id)}" aria-label="Snooze">⏰</button><button class="ic star ${t.star === '1' ? 'on' : ''}" data-act="star" data-id="${esc(t.id)}" aria-label="Star">${t.star === '1' ? '★' : '☆'}</button>` : ''}</div>`;
 }
 const starredCount = () => rows('Tasks').filter(t => t.status === 'Open' && t.star === '1').length;
 function toggleStar(id) { const t = DB.Tasks[id]; if (!t) return; if (t.star !== '1' && starredCount() >= 5) { toast('Keep starred tasks to 5. Unstar one first.'); return; } put('Tasks', { id, star: t.star === '1' ? '' : '1' }); render(); }
+function openTaskCard(id) {
+  const t = DB.Tasks[id]; if (!t) return; const open = t.status !== 'Done';
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet"><h3>${esc(t.title)}</h3><div class="sub" style="margin-top:-8px">${[dueInfo(t), esc(where(t)), t.repeat ? '↻ ' + repeatLabel(t.repeat) : ''].filter(Boolean).join(' · ')}</div>${t.notes ? `<div class="box pre sel" style="margin-top:12px">${linkify(t.notes)}</div>` : ''}
+    <div class="btns"><button class="btn ${open ? 'pri' : ''}" data-x="done">${open ? '✓ Mark done' : 'Mark not done'}</button></div>
+    <div class="btns" style="margin-top:0"><button class="btn" data-x="edit">Edit</button>${open ? '<button class="btn" data-x="snooze">Snooze</button>' : ''}</div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { const x = e.target.dataset.x; if (e.target === ov) return ov.remove(); if (!x) return; ov.remove();
+    if (x === 'done') toggleTask(id); else if (x === 'edit') openTaskForm(DB.Tasks[id]); else if (x === 'snooze') openSnooze(id); });
+}
 function openSnooze(id) {
   const t = DB.Tasks[id]; if (!t) return;
   const d = parseD(today()), mon = addDays(((8 - d.getDay()) % 7) || 7);
@@ -348,6 +361,8 @@ function parseQuick(text) {
   let s = ' ' + text.trim() + ' ', due = '', co = '', project = null, star = false, unknown = '', m;
   const take = re => { const r = re.exec(s); if (r) s = s.replace(r[0], ' '); return r; };
   if (take(/\s[!*](?=\s)/)) star = true;
+  const W2N = { one: 1, won: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5 };
+  if ((m = take(/\s(?:code|kod|cod|kode)\s*(\d|one|won|two|to|too|three|four|for|five)(?=\s)/i))) { const n = /\d/.test(m[1]) ? +m[1] : W2N[m[1].toLowerCase()]; if (CODES[n]) { co = CODES[n]; project = null; } }
   while ((m = take(/\s#([a-z0-9']+)(?=\s)/i))) { const k = m[1].toLowerCase().replace(/'/g, ''); if (CO_TAGS[k]) co = CO_TAGS[k]; else { const p = findProjectTag(k); if (p) { project = p; co = p.area; } else unknown = '#' + m[1]; } }
   if (take(/\s(today|aaj)(?=\s)/i)) due = today();
   else if (take(/\s(tomorrow|tmrw|tmr|kal)(?=\s)/i)) due = addDays(1);
@@ -362,7 +377,7 @@ function parseQuick(text) {
 }
 function quickPreview(text) {
   const q = parseQuick(text || '');
-  if (!q.title) return 'Type or speak a task. Add a day (tomorrow, fri, 20 dec), #vaada or #pace, and ! to star it.';
+  if (!q.title) return 'Type or speak a task. Add a day (tomorrow, fri, 20 dec), a company (code 1 Weave, 2 Vaada, 3 LET\'S WEAVE, 4 Family, 5 BDA) or #pace, and ! to star it.';
   const when = q.due ? (daysTo(q.due) === 0 ? 'today' : daysTo(q.due) === 1 ? 'tomorrow, ' + fmtD(q.due) : fmtD(q.due)) : 'no date';
   return `Adding <b>“${esc(q.title)}”</b> · ${esc(when)} · ${esc(q.project ? q.project.title : coName(q.co || 'Personal'))}${q.star ? ' · ★' : ''}${q.unknown ? ` · <span style="color:var(--red)">${esc(q.unknown)} not found</span>` : ''}`;
 }
@@ -449,14 +464,16 @@ function vTasks() {
 /* ---------- companies ---------- */
 function vCompanies() {
   const k = ST.co;
-  const s = `<div class="chips">${COS.map(([key, l, c]) => `<span class="chip cc ${k === key ? 'on' : ''}" style="--cc:${c}" data-act="co" data-f="${esc(key)}">${esc(l)}</span>`).join('')}</div>`;
+  const s = `<div class="cogrid">${COS.map(([key, l, c, sh]) => `<span class="chip cc ${k === key ? 'on' : ''}" style="--cc:${c}" data-act="co" data-f="${esc(key)}">${esc(sh)}</span>`).join('')}</div>`;
   if (k === 'Weave') return s + vWeave();
   if (k === 'Vaada') return s + vVaada();
   if (k === "LET'S WEAVE") return s + vVideos();
   return s + vSimple(k);
 }
+function swRow(p) { const es = engsOf(p.id), due = es.reduce((a, e) => a + Math.max(0, saleSummary(e).due), 0); return `<div class="row" data-act="project" data-id="${esc(p.id)}">${logoTile(p)}<div class="t"><b>${esc(p.title)}</b><small>${es.length ? es.length + ' sold' : esc(p.type || 'Not sold yet')}</small></div>${due ? `<span class="pill p-red">${money(due)}</span>` : ''}</div>`; }
 function vWeave() {
-  return `<div class="card">${projects('Weave').map(p => { const es = engsOf(p.id), due = es.reduce((a, e) => a + Math.max(0, saleSummary(e).due), 0); return `<div class="row" data-act="project" data-id="${esc(p.id)}">${logoTile(p)}<div class="t"><b>${esc(p.title)}</b><small>${es.length ? es.length + ' sold' : esc(p.type || 'Not sold yet')}</small></div>${due ? `<span class="pill p-red">${money(due)}</span>` : ''}</div>`; }).join('') || '<div class="empty">No software yet</div>'}</div><button class="fab" data-act="newproject" data-co="Weave">+ Software</button>`;
+  const all = projects('Weave'), later = all.filter(p => p.status === 'Someday'), now = all.filter(p => p.status !== 'Someday'), op = ST.showDone['someday'];
+  return `<div class="card">${now.map(swRow).join('') || '<div class="empty">No software yet</div>'}</div>` + (later.length ? `<div class="card" style="margin-top:10px"><div class="row" data-act="showdone" data-id="someday"><div class="t"><b style="color:var(--muted)">Someday · ${later.length}</b></div><span class="sub">${op ? 'Hide ▴' : 'Show ▾'}</span></div>${op ? later.map(swRow).join('') : ''}</div>` : '') + `<button class="fab" data-act="newproject" data-co="Weave">+ Software</button>`;
 }
 function vVaada() {
   const gs = gstClients().map(gstState), left1 = gs.filter(x => !x.r1On).length, left3 = gs.filter(x => !x.b3On).length, fy = fyNow(), itr = itrClients(), done = itr.filter(c => (filingOf(c.id, fy) || {}).filed_on).length;
@@ -594,7 +611,7 @@ function vSettings() {
     <div class="row" data-act="pin"><div class="t"><b>Change PIN</b></div></div>
     <div class="row" data-act="upgrade"><div class="t"><b>Upgrade to latest version</b><small>Clears the cached app and reloads</small></div></div>
     <div class="row" data-act="logout"><div class="t"><b style="color:var(--red)">Log out</b><small>Removes data saved on this phone</small></div></div></div>
-  <div class="sec"><h2>Adding tasks quickly</h2></div><div class="box sub">Days: today, tomorrow, fri, next week, in 3 days, 20 dec, 5/1 (day first).<br>Tags: #weave #vaada #family #personal #bda #lw, or a project like #pace #gst.<br>Add ! to star it. Tap 🎤 to speak a task.<br>To finish a task, press and hold its box.<br>Share a WhatsApp message to ATLAS to turn it into a task.</div>
+  <div class="sec"><h2>Adding tasks quickly</h2></div><div class="box sub">Days: today, tomorrow, fri, next week, in 3 days, 20 dec, 5/1 (day first).<br>Company: say or type code 1 Weave, code 2 Vaada, code 3 LET'S WEAVE, code 4 Family, code 5 BDA. No code means Personal. Tags like #pace #gst also work.<br>Add ! to star it. Tap 🎤 to speak a task.<br>Tap a task to mark it done.<br>WhatsApp: long-press a message → Share → ATLAS.</div>
   <div class="sub" style="margin:12px 4px">${QUEUE.length ? QUEUE.length + ' change(s) waiting to sync. ' : 'All changes synced. '}Last sync: ${DB.since ? new Date(DB.since).toLocaleString('en-IN') : 'never'}</div>`;
 }
 
@@ -637,7 +654,7 @@ function openTaskForm(t, pid, co, pre) {
 function openProjectForm(p, co) {
   const k = p ? p.area : co, f = [['title', k === 'Weave' ? 'Software name' : 'Project name', 'text'], ['summary', 'Short description', 'textarea']];
   if (p) f.push(['links', 'Links (one per line: Label | https://...)', 'textarea'], ['notes', 'Notes, IDs and passwords', 'textarea'], ['logo', 'Logo file in images folder (optional)', 'text']);
-  if (p && k === 'Weave') f.splice(1, 0, ['status', 'Status', 'select', ['Live', 'In progress', 'Planning', 'Paused']]);
+  if (p && k === 'Weave') f.splice(1, 0, ['status', 'Status', 'select', ['Live', 'In progress', 'Planning', 'Paused', 'Someday', 'Done']]);
   form(p ? 'Edit' : (k === 'Weave' ? 'New software' : 'New project in ' + coName(k)), f, p || {}, d => {
     if (!d.title) return 'Enter a name';
     const id = p ? p.id : newId('P'); put('Projects', Object.assign({ id, area: k, status: p ? p.status : (k === 'Weave' ? 'Live' : 'Open'), order: p ? p.order : 999 }, d));
@@ -749,7 +766,6 @@ function render() {
   const m = $('main'), act = document.activeElement, focused = act && act.dataset && act.dataset.in, pos = focused ? act.selectionStart : 0;
   m.innerHTML = html;
   if (focused) { const el = m.querySelector(`[data-in="${focused}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
-  const onChip = m.querySelector('.chip.cc.on'); if (onChip && onChip.parentNode.scrollTo) onChip.parentNode.scrollTo({ left: onChip.offsetLeft - 14 });
   $('nav.tabs').innerHTML = TABS.map(([k, i, l]) => `<button class="${ST.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
 }
 function push(v, id) { ST.stack.push({ v, id }); render(); window.scrollTo(0, 0); }
@@ -825,11 +841,10 @@ document.addEventListener('click', e => {
     case 'lost': if (confirm('Mark this lead as not interested?')) { put('ProjectClients', { id, status: 'Lost' }); back(); toast('Lead closed'); } break;
     case 'sync': sync(false); break;
     case 'fullsync': sync(true); break;
-    case 'tick': if (holdFired) holdFired = false; else toast('Press and hold the box to mark it done'); break;
     case 'star': toggleStar(id); break;
     case 'snooze': openSnooze(id); break;
     case 'quickadd': quickAdd($('[data-in="quick"]')); break;
-    case 'task': openTaskForm(DB.Tasks[id]); break;
+    case 'task': openTaskCard(id); break;
     case 'auto': { const t = autoTasks().find(x => x.id === id); if (t) (t.kind === 'ren' || t.kind === 'lead') ? push('sale', t.eid) : openAutoTask(t); break; }
     case 'newtask': openTaskForm(null, el.dataset.project, el.dataset.co); break;
     case 'tf': ST.taskF = el.dataset.f; render(); break;
@@ -859,17 +874,6 @@ document.addEventListener('click', e => {
     case 'logout': if (confirm('Log out of ATLAS on this phone?')) logout(false); break;
   }
 });
-/* press and hold to finish a task */
-let holdT = null, holdEl = null, holdFired = false, holdXY = null;
-function holdCancel() { clearTimeout(holdT); if (holdEl) holdEl.classList.remove('holding'); holdEl = null; }
-document.addEventListener('pointerdown', e => {
-  const c = e.target.closest('.chk[data-act=tick]'); if (!c) return;
-  holdCancel(); holdFired = false; holdEl = c; holdXY = [e.clientX, e.clientY]; c.classList.add('holding');
-  holdT = setTimeout(() => { holdFired = true; const id = c.dataset.id; holdCancel(); if (navigator.vibrate) navigator.vibrate(35); toggleTask(id); }, 700);
-});
-document.addEventListener('pointermove', e => { if (holdEl && holdXY && Math.hypot(e.clientX - holdXY[0], e.clientY - holdXY[1]) > 12) holdCancel(); });
-['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (holdEl) holdCancel(); }));
-document.addEventListener('contextmenu', e => { if (e.target.closest('.chk')) e.preventDefault(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter === 'quickadd') { e.preventDefault(); quickAdd(e.target); } });
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.in; if (!k) return;
@@ -880,7 +884,7 @@ document.addEventListener('input', e => {
 document.addEventListener('gesturestart', e => e.preventDefault());
 window.addEventListener('online', () => sync(false));
 window.addEventListener('offline', paintTop);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CFG.token) sync(false); });
+document.addEventListener('visibilitychange', () => { if (!CFG.token) return; if (document.visibilityState === 'hidden') { clearTimeout(flushT); flush(); } else if (Date.now() - lastSync > 120000) sync(false); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 render();
 if (CFG.token) sync(!DB.since);
