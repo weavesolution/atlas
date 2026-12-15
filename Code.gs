@@ -11,7 +11,7 @@
  */
 
 const APP_SHEETS = ['Tasks', 'Projects', 'Clients', 'Filings', 'ProjectClients', 'Ledger'];
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 // Columns each sheet must have. Missing ones are added at the end of the header row automatically.
 const SCHEMA = {
   Tasks: ['id', 'title', 'notes', 'area', 'group', 'due', 'repeat', 'place', 'status', 'done_on', 'updated', 'star', 'project_id'],
@@ -21,7 +21,7 @@ const SCHEMA = {
   // Money: every charge (sale, renewal, filing fee) and every payment received.
   Ledger: ['id', 'date', 'project_id', 'client_id', 'type', 'amount', 'period', 'mode', 'note', 'updated'],
   Clients: ['id', 'kind', 'name', 'pan', 'gstin', 'mobile', 'email', 'address', 'dob', 'filing', 'fees', 'user_id', 'drive', 'docs_folder', 'returns_folder', 'notes', 'updated'],
-  Filings: ['id', 'client_id', 'period', 'filed_on', 'amount', 'tax_paid', 'fees', 'docs_issued', 'hsn', 'folder', 'docs', 'notes', 'updated', 'fee_status', 'paid_on'],
+  Filings: ['id', 'client_id', 'period', 'filed_on', 'amount', 'tax_paid', 'fees', 'docs_issued', 'hsn', 'folder', 'docs', 'notes', 'updated', 'fee_status', 'paid_on', 'r1_on'],
   Secrets: ['client_id', 'field', 'value', 'updated']
 };
 const SESSION_DAYS = 30;
