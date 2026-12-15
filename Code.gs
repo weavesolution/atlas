@@ -10,12 +10,16 @@
  * 4. Open the ATLAS app, paste the URL, log in with 1234, then change the PIN in More > Settings.
  */
 
-const APP_SHEETS = ['Tasks', 'Projects', 'Clients', 'Filings'];
-const VERSION = '1.1.0';
+const APP_SHEETS = ['Tasks', 'Projects', 'Clients', 'Filings', 'ProjectClients', 'Ledger'];
+const VERSION = '2.0.0';
 // Columns each sheet must have. Missing ones are added at the end of the header row automatically.
 const SCHEMA = {
-  Tasks: ['id', 'title', 'notes', 'area', 'group', 'due', 'repeat', 'place', 'status', 'done_on', 'updated', 'star'],
-  Projects: ['id', 'area', 'group', 'title', 'type', 'status', 'date', 'summary', 'notes', 'links', 'image', 'order', 'updated', 'client', 'quoted', 'received', 'annual', 'renewal'],
+  Tasks: ['id', 'title', 'notes', 'area', 'group', 'due', 'repeat', 'place', 'status', 'done_on', 'updated', 'star', 'project_id'],
+  Projects: ['id', 'area', 'group', 'title', 'type', 'status', 'date', 'summary', 'notes', 'links', 'logo', 'order', 'updated'],
+  // A client linked to a project: start date, billing cycle, fee and next renewal.
+  ProjectClients: ['id', 'project_id', 'client_id', 'start', 'billing', 'fee', 'renewal', 'status', 'notes', 'updated'],
+  // Money: every charge (sale, renewal, filing fee) and every payment received.
+  Ledger: ['id', 'date', 'project_id', 'client_id', 'type', 'amount', 'period', 'mode', 'note', 'updated'],
   Clients: ['id', 'kind', 'name', 'pan', 'gstin', 'mobile', 'email', 'address', 'dob', 'filing', 'fees', 'user_id', 'drive', 'docs_folder', 'returns_folder', 'notes', 'updated'],
   Filings: ['id', 'client_id', 'period', 'filed_on', 'amount', 'tax_paid', 'fees', 'docs_issued', 'hsn', 'folder', 'docs', 'notes', 'updated', 'fee_status', 'paid_on'],
   Secrets: ['client_id', 'field', 'value', 'updated']
@@ -36,7 +40,8 @@ function ensureSchema_(force) {
   if (!force && cache.get('schema_' + VERSION)) return;
   const ss = SpreadsheetApp.getActive();
   Object.keys(SCHEMA).forEach(name => {
-    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    let sh = ss.getSheetByName(name);
+    if (!sh) { sh = ss.insertSheet(name); sh.getRange('A:Z').setNumberFormat('@'); sh.setFrozenRows(1); }
     const last = Math.max(sh.getLastColumn(), 1);
     const head = sh.getRange(1, 1, 1, last).getDisplayValues()[0].filter(String);
     const missing = SCHEMA[name].filter(h => head.indexOf(h) < 0);

@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1F3A5F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ATLAS</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="images/icon-192.png">
@@ -11,25 +13,27 @@
 <style>
 :root{--navy:#1F3A5F;--navy2:#2B4C78;--orange:#C0622B;--bg:#F4F6F9;--card:#fff;--line:#E3E7ED;--text:#1B2430;--muted:#6B7280;--green:#1E7B4F;--greenbg:#E3F3EA;--amber:#9A5B00;--amberbg:#FBEFD9;--red:#B42318;--redbg:#FDE7E4;--blue:#1D5FA8;--bluebg:#E4EEFA;--violet:#5B45B0;--violetbg:#ECE8FB;--grey:#555;--greybg:#EEF0F3;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{-webkit-user-select:none;user-select:none}
+input,textarea,select,.sel{-webkit-user-select:text;user-select:text}
+button,input,select,textarea{font:inherit;color:inherit;font-size:16px}
 a{color:var(--blue);text-decoration:none}
 .top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
 .top h1{font-size:18px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ib{background:none;border:0;color:#fff;font-size:20px;padding:4px 6px;cursor:pointer;line-height:1}
+.top .ib{background:none;border:0;color:#fff;font-size:22px;padding:2px 6px;cursor:pointer;line-height:1}
 .badge-q{font-size:11px;background:var(--orange);color:#fff;border-radius:10px;padding:1px 7px}
 main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;background:none;border:0;padding:8px 0 9px;font-size:11px;color:var(--muted);cursor:pointer}
 nav.tabs button span{display:block;font-size:20px;line-height:1.2}
 nav.tabs button.on{color:var(--navy);font-weight:600}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .metric{background:var(--card);border-radius:var(--r);padding:12px 14px;border:1px solid var(--line);cursor:pointer}
-.metric b{display:block;font-size:24px;color:var(--navy)}
+.metric b{display:block;font-size:22px;color:var(--navy)}
 .metric small{color:var(--muted)}
-.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px}
-.sec h2{font-size:14px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.2px}
-.sec a{font-size:13px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 8px;gap:8px}
+.sec h2{font-size:14px;margin:0;color:var(--muted);font-weight:600}
+.sec a,.sec .lnk{font-size:13px;color:var(--blue);background:none;border:0;cursor:pointer;padding:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;min-height:52px}
 .row:first-child{border-top:0}
@@ -38,6 +42,8 @@ nav.tabs button.on{color:var(--navy);font-weight:600}
 .row .t small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chk{width:24px;height:24px;border-radius:7px;border:2px solid #A9B2BF;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer;font-size:14px;color:#fff}
 .chk.done{background:var(--green);border-color:var(--green)}
+.ic{background:none;border:0;font-size:18px;padding:4px;cursor:pointer;color:var(--muted);line-height:1}
+.ic.star.on{color:#E0A100}
 .pill{font-size:12px;padding:3px 9px;border-radius:20px;white-space:nowrap;font-weight:500}
 .p-green{background:var(--greenbg);color:var(--green)}.p-amber{background:var(--amberbg);color:var(--amber)}.p-red{background:var(--redbg);color:var(--red)}
 .p-blue{background:var(--bluebg);color:var(--blue)}.p-violet{background:var(--violetbg);color:var(--violet)}.p-grey{background:var(--greybg);color:var(--grey)}
@@ -47,19 +53,21 @@ nav.tabs button.on{color:var(--navy);font-weight:600}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;margin-bottom:10px;outline:none}
 .search:focus,.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--navy2)}
+.quick{display:flex;gap:8px}
+.qprev{font-size:12px;color:var(--muted);margin:5px 4px 12px;min-height:16px}
+.qprev b{color:var(--text);font-weight:600}
 .fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:7;width:54px;height:54px;border-radius:50%;background:var(--orange);color:#fff;border:0;font-size:28px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
-.empty{color:var(--muted);text-align:center;padding:22px 10px;font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:20px 10px;font-size:14px}
 .kv{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}
 .kv:first-child{border-top:0}
 .kv span{color:var(--muted);width:118px;flex:none;font-size:13px}
 .kv b{flex:1;font-weight:500;word-break:break-word}
-.mini{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;cursor:pointer;white-space:nowrap}
+.mini{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer;white-space:nowrap;color:var(--text)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .btn{flex:1;min-width:96px;text-align:center;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:500;cursor:pointer;font-size:14px;color:var(--text)}
 .btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.org{background:var(--orange);border-color:var(--orange);color:#fff}
 .btn.dan{color:var(--red)}
-.hero-img{width:100%;border-radius:var(--r);border:1px solid var(--line);display:block;margin-bottom:12px;background:#fff}
 .pre{white-space:pre-line;word-break:break-word}
 .box{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
 details.box summary{cursor:pointer;font-weight:500}
@@ -67,14 +75,14 @@ details.box summary{cursor:pointer;font-weight:500}
 .f{display:block;margin-bottom:12px}
 .f label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .f input,.f select,.f textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
-.f textarea{min-height:90px;resize:vertical}
+.f textarea{min-height:84px;resize:vertical}
 .ov{position:fixed;inset:0;background:rgba(15,23,35,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 14px;font-size:17px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;display:flex;gap:14px;align-items:center;max-width:92vw}
 .toast button{background:none;border:0;color:#FFB385;font-weight:600;cursor:pointer}
-.banner{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;font-size:14px}
-.banner button{margin-left:auto}
+.banner{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.banner .grow{flex:1;min-width:140px}
 .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--navy)}
 .login .box{width:100%;max-width:380px;padding:22px}
 .word{font-size:34px;font-weight:700;letter-spacing:6px;color:var(--navy);margin:0}
@@ -82,18 +90,19 @@ details.box summary{cursor:pointer;font-weight:500}
 .err{color:var(--red);font-size:13px;margin:-4px 0 10px}
 .logo-link img{height:42px;transition:filter .2s}
 .logo-link:hover img{filter:brightness(.8)}
-.ic{background:none;border:0;font-size:18px;padding:4px;cursor:pointer;color:var(--muted);line-height:1}
-.ic.star.on{color:#E0A100}
-.quick{display:flex;gap:8px}
-.dot{width:8px;height:8px;border-radius:50%;flex:none}
-.thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none;background:#fff}
+.lg{width:44px;height:44px;border-radius:11px;flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;border:1px solid var(--line);background:#fff}
+.lg.big{width:60px;height:60px;border-radius:14px;font-size:19px}
 .init{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+.stats{display:flex;gap:8px;margin:10px 0}
+.stats div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font-size:17px;color:var(--navy)}
+.stats small{color:var(--muted);font-size:12px}
+.amt-c{color:var(--red);font-weight:600}.amt-p{color:var(--green);font-weight:600}
 @media (prefers-color-scheme:dark){
 :root{--bg:#10151C;--card:#18202A;--line:#28323F;--text:#E8ECF1;--muted:#97A1AE;--greybg:#252E3A;--grey:#B9C1CC;--greenbg:#173A2A;--green:#6FD3A0;--amberbg:#3A2C12;--amber:#F2C072;--redbg:#3E1C1A;--red:#FF9A8E;--bluebg:#16304D;--blue:#8DBDF5;--violetbg:#2A2347;--violet:#C3B5FF}
-nav.tabs,.chip,.search,.btn,.f input,.f select,.f textarea,.chk,.box,.thumb,.hero-img{background:var(--card)}
+nav.tabs,.chip,.search,.btn,.f input,.f select,.f textarea,.chk,.box,.mini{background:var(--card)}
 .chip.on,.btn.pri{background:var(--navy2);border-color:var(--navy2)}
-nav.tabs button.on{color:#9CC2F0}
-.metric b{color:#9CC2F0}
+nav.tabs button.on,.metric b,.stats b{color:#9CC2F0}
 }
 </style>
 </head>
@@ -101,13 +110,18 @@ nav.tabs button.on{color:#9CC2F0}
 <div id="app"></div>
 <script>
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '2.0.0';
+const TABLES = ['Tasks', 'Projects', 'Clients', 'Filings', 'ProjectClients', 'Ledger'];
 const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
              set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const emptyDB = () => { const d = { since: '' }; TABLES.forEach(t => d[t] = {}); return d; };
 let CFG = LS.get('atlas_cfg', { url: '', token: '', sheetUrl: '' });
-let DB = LS.get('atlas_db', { Tasks: {}, Projects: {}, Clients: {}, Filings: {}, since: '' });
+let DB = Object.assign(emptyDB(), LS.get('atlas_db_v2', {}));
 let QUEUE = LS.get('atlas_queue', []);
-const ST = { quick: '', tab: 'home', stack: [], taskF: 'Open', taskQ: '', projF: 'All', projQ: '', cliF: 'All', cliQ: '', syncing: false, newVer: '' };
+const ST = { tab: 'home', stack: [], quick: '', area: 'Weave', taskF: 'Open', taskQ: '', projQ: '', cliF: 'All', cliQ: '', syncing: false, newVer: '' };
+const AREAS = [['Weave', 'Weave Solutions'], ['Vaada', 'Vaada and Associates'], ['Family', 'Family'], ["LET'S WEAVE", "LET'S WEAVE"], ['Personal', 'Personal']];
+const areaName = a => (AREAS.find(x => x[0] === a) || [a, a])[1];
+const AREA_COLOR = { Weave: '#1F3A5F', Vaada: '#5B45B0', Family: '#C0622B', "LET'S WEAVE": '#B42318', Personal: '#1E7B4F' };
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -119,29 +133,43 @@ const parseD = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fmtD(s) { const d = parseD(s); if (!d) return s || ''; return d.getDate() + ' ' + MON[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
 function fmtFull(s) { const d = parseD(s); return d ? d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() : (s || ''); }
-function daysTo(s) { const d = parseD(s); if (!d) return null; const t = parseD(today()); return Math.round((d - t) / 864e5); }
-function money(v) { if (v === '' || v == null || isNaN(+v)) return v || ''; const n = +v; return (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN'); }
+function daysTo(s) { const d = parseD(s); if (!d) return null; return Math.round((d - parseD(today())) / 864e5); }
+function addDays(n, from) { const d = from ? parseD(from) : parseD(today()); d.setDate(d.getDate() + n); return isoD(d); }
+function addMonths(s, n) { const d = parseD(s) || parseD(today()); const day = d.getDate(); const r = new Date(d.getFullYear(), d.getMonth() + n, 1); r.setDate(Math.min(day, new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate())); return isoD(r); }
+const n0 = v => (v === '' || v == null || isNaN(+v)) ? 0 : +v;
+function money(v) { if (v === '' || v == null || isNaN(+v)) return ''; const n = +v; return (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN'); }
 function periodLabel(p) {
   let m = /^(\d{4})-(\d{2})$/.exec(p || ''); if (m) return MON[+m[2] - 1] + ' ' + m[1];
   m = /^(\d{4})-Q([1-4])$/.exec(p || ''); if (m) { const q = +m[2]; return MON[(q - 1) * 3] + '–' + MON[(q - 1) * 3 + 2] + ' ' + m[1]; }
   return p || '';
 }
-function links(txt) { return String(txt || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.lastIndexOf('|'); const url = (i >= 0 ? l.slice(i + 1) : l).trim(); return { label: (i >= 0 ? l.slice(0, i) : url).trim(), url: /^https?:/i.test(url) ? url : 'https://' + url }; }); }
-function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? u : ''; }
-const rows = name => Object.values(DB[name] || {}).filter(r => r.status !== 'Deleted' && r.kind !== 'Deleted' && !(name === 'Filings' && !r.client_id));
-function statusPill(s) {
-  const c = { Live: 'p-green', Done: 'p-green', 'In progress': 'p-blue', Open: 'p-amber', Planning: 'p-violet', Someday: 'p-grey' }[s] || 'p-grey';
-  return `<span class="pill ${c}">${esc(s || '—')}</span>`;
-}
-function initials(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
+function links(txt) { return String(txt || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.lastIndexOf('|'); let url = (i >= 0 ? l.slice(i + 1) : l).trim(); if (!/^https?:/i.test(url)) url = 'https://' + url; return { label: (i >= 0 ? l.slice(0, i) : url).trim(), url }; }); }
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+function initials(n) { return String(n || '?').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?'; }
+function statusPill(s) { const c = { Live: 'p-green', Done: 'p-green', 'In progress': 'p-blue', Open: 'p-amber', Planning: 'p-violet', Someday: 'p-grey' }[s] || 'p-grey'; return `<span class="pill ${c}">${esc(s || '—')}</span>`; }
 function toast(msg, undo) {
   const old = $('.toast'); if (old) old.remove();
   const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button>Undo</button>' : '');
   if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
   document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
 }
-function copy(txt) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied'), () => { prompt('Copy this', txt); }); }
-const saveDB = () => LS.set('atlas_db', DB);
+function copy(txt) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied'), () => prompt('Copy this', txt)); }
+const saveDB = () => LS.set('atlas_db_v2', DB);
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const waLink = (m, text) => { const n = String(m || '').replace(/\D/g, '').slice(-10); return n.length === 10 ? 'https://wa.me/91' + n + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
+
+/* ---------- data access ---------- */
+const rows = name => Object.values(DB[name] || {}).filter(r => r.status !== 'Deleted' && r.status !== 'Removed' && r.kind !== 'Deleted' && r.type !== 'Deleted' && !(name === 'Filings' && !r.client_id));
+const P = id => DB.Projects[id], CL = id => DB.Clients[id];
+const engs = () => rows('ProjectClients').filter(e => e.project_id && e.client_id && P(e.project_id) && CL(e.client_id) && CL(e.client_id).kind !== 'Deleted');
+const ledger = () => rows('Ledger').filter(l => l.type === 'Charge' || l.type === 'Payment');
+const bal = list => list.reduce((a, l) => a + (l.type === 'Charge' ? n0(l.amount) : -n0(l.amount)), 0);
+const engLedger = e => ledger().filter(l => l.project_id === e.project_id && l.client_id === e.client_id);
+const engBal = e => bal(engLedger(e));
+const clientBal = cid => bal(ledger().filter(l => l.client_id === cid));
+const projBal = pid => bal(ledger().filter(l => l.project_id === pid));
+function duesByClient() { const m = {}; ledger().forEach(l => { m[l.client_id] = (m[l.client_id] || 0) + (l.type === 'Charge' ? n0(l.amount) : -n0(l.amount)); }); return Object.keys(m).filter(id => m[id] > 0 && CL(id)).map(id => ({ c: CL(id), amt: m[id] })).sort((a, b) => b.amt - a.amt); }
+const projTitle = id => (P(id) || {}).title || '';
 
 /* ---------- server ---------- */
 async function api(action, body) {
@@ -151,17 +179,14 @@ async function api(action, body) {
   if (!j.ok) throw new Error(j.error || 'Something went wrong');
   return j;
 }
-function mergeRows(name, head, list) {
-  DB[name] = DB[name] || {};
-  list.forEach(arr => { const o = {}; head.forEach((h, i) => o[h] = arr[i] == null ? '' : String(arr[i])); if (o.id) DB[name][o.id] = o; });
-}
+function mergeRows(name, head, list) { DB[name] = DB[name] || {}; list.forEach(arr => { const o = {}; head.forEach((h, i) => o[h] = arr[i] == null ? '' : String(arr[i])); if (o.id) DB[name][o.id] = o; }); }
 async function sync(full) {
   if (ST.syncing || !CFG.token) return;
   ST.syncing = true; paintTop();
   try {
     await flush();
     const j = await api('sync', { since: full ? '' : DB.since });
-    if (j.full) ['Tasks', 'Projects', 'Clients', 'Filings'].forEach(n => DB[n] = {});
+    if (j.full) TABLES.forEach(n => DB[n] = {});
     Object.keys(j.data).forEach(n => mergeRows(n, j.data[n].head, j.data[n].rows));
     DB.since = j.now; saveDB();
   } catch (e) { if (navigator.onLine) toast(e.message); }
@@ -171,46 +196,32 @@ let flushing = null;
 async function flush() {
   if (!QUEUE.length || !CFG.token) return;
   if (flushing) return flushing;
-  flushing = (async () => {
-    const items = QUEUE.slice();
-    try {
-      await api('saveMany', { items });
-      QUEUE = QUEUE.slice(items.length); LS.set('atlas_queue', QUEUE);
-    } catch (e) { /* stays queued; retried on next sync */ }
-    flushing = null; paintTop();
-  })();
+  flushing = (async () => { const items = QUEUE.slice(); try { await api('saveMany', { items }); QUEUE = QUEUE.slice(items.length); LS.set('atlas_queue', QUEUE); } catch (e) {} flushing = null; paintTop(); })();
   return flushing;
 }
 function put(sheet, row) {
+  DB[sheet] = DB[sheet] || {};
   DB[sheet][row.id] = Object.assign({}, DB[sheet][row.id] || {}, row, { updated: new Date().toISOString() });
-  saveDB();
-  QUEUE.push({ sheet, row: DB[sheet][row.id] }); LS.set('atlas_queue', QUEUE);
+  saveDB(); QUEUE.push({ sheet, row: DB[sheet][row.id] }); LS.set('atlas_queue', QUEUE);
   setTimeout(flush, 300);
 }
-const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
-/* ---------- task logic ---------- */
+/* ---------- tasks ---------- */
 function nthWeekday(y, m, n, wd) { const first = new Date(y, m, 1); let day = 1 + ((wd - first.getDay() + 7) % 7) + (n - 1) * 7; const last = new Date(y, m + 1, 0).getDate(); if (day > last) day -= 7; return new Date(y, m, day); }
 function nextDue(rep, fromIso) {
   const ref = parseD(fromIso) && parseD(fromIso) > parseD(today()) ? parseD(fromIso) : parseD(today());
   const [kind, a, b] = String(rep).split(':');
-  if (kind === 'nth') { for (let k = 0; k < 3; k++) { const d = nthWeekday(ref.getFullYear(), ref.getMonth() + k, +a, +b); if (d > ref) return isoD(d); } }
-  if (kind === 'monthly') { for (let k = 0; k < 3; k++) { const last = new Date(ref.getFullYear(), ref.getMonth() + k + 1, 0).getDate(); const d = new Date(ref.getFullYear(), ref.getMonth() + k, Math.min(+a, last)); if (d > ref) return isoD(d); } }
+  if (kind === 'nth') for (let k = 0; k < 3; k++) { const d = nthWeekday(ref.getFullYear(), ref.getMonth() + k, +a, +b); if (d > ref) return isoD(d); }
+  if (kind === 'monthly') for (let k = 0; k < 3; k++) { const last = new Date(ref.getFullYear(), ref.getMonth() + k + 1, 0).getDate(); const d = new Date(ref.getFullYear(), ref.getMonth() + k, Math.min(+a, last)); if (d > ref) return isoD(d); }
   if (kind === 'weekly') { const d = new Date(ref); d.setDate(d.getDate() + 1 + ((+a - d.getDay() - 1 + 14) % 7)); return isoD(d); }
   return '';
 }
-function repeatLabel(rep) {
-  const [kind, a, b] = String(rep || '').split(':'); const W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  if (kind === 'nth') return 'Every ' + ['', '1st', '2nd', '3rd', '4th', 'last'][+a] + ' ' + W[+b];
-  if (kind === 'monthly') return 'Every month on ' + a;
-  if (kind === 'weekly') return 'Every ' + W[+a];
-  return '';
-}
+function repeatLabel(rep) { const [k, a, b] = String(rep || '').split(':'); const W = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; if (k === 'nth') return 'Every ' + ['', '1st', '2nd', '3rd', '4th', 'last'][+a] + ' ' + W[+b]; if (k === 'monthly') return 'Every month on ' + a; if (k === 'weekly') return 'Every ' + W[+a]; return ''; }
 function toggleTask(id) {
   const t = DB.Tasks[id]; if (!t) return; const before = Object.assign({}, t);
   if (t.status === 'Done') put('Tasks', { id, status: 'Open', done_on: '' });
-  else if (t.repeat) { put('Tasks', { id, due: nextDue(t.repeat, t.due), done_on: today(), status: 'Open' }); toast('Done. Next: ' + fmtD(DB.Tasks[id].due), () => { put('Tasks', before); render(); }); }
-  else { put('Tasks', { id, status: 'Done', done_on: today() }); toast('Task done', () => { put('Tasks', before); render(); }); }
+  else if (t.repeat) { put('Tasks', { id, due: nextDue(t.repeat, t.due), done_on: today(), status: 'Open', star: '' }); toast('Done. Next: ' + fmtD(DB.Tasks[id].due), () => { put('Tasks', before); render(); }); }
+  else { put('Tasks', { id, status: 'Done', done_on: today(), star: '' }); toast('Task done', () => { put('Tasks', before); render(); }); }
   render();
 }
 function dueInfo(t) {
@@ -218,25 +229,41 @@ function dueInfo(t) {
   const n = daysTo(t.due); if (n === null) return t.status === 'Someday' ? 'Someday' : 'No date';
   if (n < 0) return `<span style="color:var(--red)">Overdue · ${fmtD(t.due)}</span>`;
   if (n === 0) return '<span style="color:var(--orange)">Today</span>';
-  if (n === 1) return 'Tomorrow';
-  return fmtD(t.due);
+  return n === 1 ? 'Tomorrow' : fmtD(t.due);
 }
 function taskRow(t) {
-  const meta = [dueInfo(t), t.group || t.area, t.repeat ? '↻ ' + repeatLabel(t.repeat) : '', t.place].filter(Boolean).join(' · ');
+  const meta = [dueInfo(t), esc(projTitle(t.project_id) || t.group || t.area), t.repeat ? '↻ ' + repeatLabel(t.repeat) : '', esc(t.place)].filter(Boolean).join(' · ');
   const open = t.status !== 'Done';
-  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${t.status === 'Done' ? 'done' : ''}" data-act="tick" data-id="${esc(t.id)}">${t.status === 'Done' ? '✓' : ''}</div><div class="t"><b style="${t.status === 'Done' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}</b><small>${meta}</small></div>${open ? `<button class="ic" data-act="snooze" data-id="${esc(t.id)}" aria-label="Snooze">⏰</button><button class="ic star ${t.star === '1' ? 'on' : ''}" data-act="star" data-id="${esc(t.id)}" aria-label="Star">${t.star === '1' ? '★' : '☆'}</button>` : ''}</div>`;
+  return `<div class="row" data-act="task" data-id="${esc(t.id)}"><div class="chk ${open ? '' : 'done'}" data-act="tick" data-id="${esc(t.id)}">${open ? '' : '✓'}</div><div class="t"><b style="${open ? '' : 'text-decoration:line-through;color:var(--muted)'}">${esc(t.title)}</b><small>${meta}</small></div>${open ? `<button class="ic" data-act="snooze" data-id="${esc(t.id)}" aria-label="Snooze">⏰</button><button class="ic star ${t.star === '1' ? 'on' : ''}" data-act="star" data-id="${esc(t.id)}" aria-label="Star">${t.star === '1' ? '★' : '☆'}</button>` : ''}</div>`;
+}
+const starredCount = () => rows('Tasks').filter(t => t.status === 'Open' && t.star === '1').length;
+function toggleStar(id) { const t = DB.Tasks[id]; if (!t) return; if (t.star !== '1' && starredCount() >= 5) { toast('Keep the Today list to 5. Unstar one first.'); return; } put('Tasks', { id, star: t.star === '1' ? '' : '1' }); render(); }
+function openSnooze(id) {
+  const t = DB.Tasks[id]; if (!t) return;
+  const d = parseD(today()), mon = addDays(((8 - d.getDay()) % 7) || 7);
+  const opts = [['Tomorrow', addDays(1)], ['In 3 days', addDays(3)], ['Next Monday', mon], ['In a week', addDays(7)], ['In a month', addMonths(today(), 1)]];
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet"><h3>Snooze: ${esc(t.title)}</h3><div class="card">${opts.map(([l, v]) => `<div class="row" data-snz="${v}"><div class="t"><b>${l}</b><small>${fmtD(v)}</small></div></div>`).join('')}</div>
+    <div class="f" style="margin-top:12px"><label>Or pick a date</label><input type="date" id="snzd" min="${today()}"></div><div class="btns"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="pick">Snooze</button></div></div>`;
+  document.body.appendChild(ov);
+  const go = v => { const before = { id, due: t.due, star: t.star }; put('Tasks', { id, due: v, star: '' }); ov.remove(); toast('Snoozed to ' + fmtD(v), () => { put('Tasks', before); render(); }); render(); };
+  ov.addEventListener('click', e => { const r = e.target.closest('[data-snz]'); if (r) return go(r.dataset.snz); if (e.target === ov || e.target.dataset.x === 'cancel') ov.remove(); if (e.target.dataset.x === 'pick') { const v = $('#snzd').value; v ? go(v) : toast('Pick a date'); } });
 }
 
-/* ---------- quick add, star, snooze ---------- */
-const AREA_TAGS = { family: 'Family', ghar: 'Family', vaada: 'Vaada', ca: 'Vaada', weave: 'Weave', personal: 'Personal', me: 'Personal', letsweave: "LET'S WEAVE", lw: "LET'S WEAVE", yt: "LET'S WEAVE" };
+/* ---------- quick add ---------- */
+const AREA_TAGS = { family: 'Family', ghar: 'Family', vaada: 'Vaada', weave: 'Weave', personal: 'Personal', me: 'Personal', letsweave: "LET'S WEAVE", lw: "LET'S WEAVE", yt: "LET'S WEAVE" };
 const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-function addDays(n, from) { const d = from ? parseD(from) : parseD(today()); d.setDate(d.getDate() + n); return isoD(d); }
+function findProjectTag(tag) {
+  const k = tag.toLowerCase(); const ps = rows('Projects');
+  return ps.find(p => p.title.toLowerCase().replace(/[^a-z0-9]/g, '') === k) || ps.find(p => p.title.toLowerCase().split(/[^a-z0-9]+/)[0] === k) || ps.find(p => p.title.toLowerCase().replace(/[^a-z0-9]/g, '').startsWith(k) && k.length >= 3);
+}
+function mkDate(d, mo, y) { const t = parseD(today()); let dt = new Date(y || t.getFullYear(), mo, d); if (!y && dt < t) dt = new Date(t.getFullYear() + 1, mo, d); return isNaN(dt) || dt.getDate() !== d ? '' : isoD(dt); }
 function parseQuick(text) {
-  let s = ' ' + text.trim() + ' ', due = '', area = '', star = false;
+  let s = ' ' + text.trim() + ' ', due = '', area = '', project = null, star = false, unknown = '';
   const take = re => { const m = re.exec(s); if (m) s = s.replace(m[0], ' '); return m; };
   let m;
   if (take(/\s[!*](?=\s)/)) star = true;
-  if ((m = take(/\s#([a-z']+)(?=\s)/i))) { const k = m[1].toLowerCase().replace(/'/g, ''); area = AREA_TAGS[k] || ''; if (!area) s += ' #' + m[1]; }
+  while ((m = take(/\s#([a-z0-9']+)(?=\s)/i))) { const k = m[1].toLowerCase().replace(/'/g, ''); if (AREA_TAGS[k]) area = AREA_TAGS[k]; else { const p = findProjectTag(k); if (p) { project = p; area = p.area; } else unknown = '#' + m[1]; } }
   if (take(/\s(today|aaj)(?=\s)/i)) due = today();
   else if (take(/\s(tomorrow|tmrw|tmr)(?=\s)/i)) due = addDays(1);
   else if (take(/\snext week(?=\s)/i)) { const d = parseD(today()); due = addDays(((8 - d.getDay()) % 7) || 7); }
@@ -246,53 +273,24 @@ function parseQuick(text) {
   else if ((m = take(/\s(?:on |by )?(\d{1,2}) ?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?=\s)/i))) due = mkDate(+m[1], MON.map(x => x.toLowerCase()).indexOf(m[2].toLowerCase()), null);
   else if ((m = take(/\s(?:on |by )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2})(?=\s)/i))) due = mkDate(+m[2], MON.map(x => x.toLowerCase()).indexOf(m[1].toLowerCase()), null);
   const title = s.replace(/\s+/g, ' ').trim();
-  return { title: title ? title[0].toUpperCase() + title.slice(1) : '', due, area, star };
+  return { title: title ? title[0].toUpperCase() + title.slice(1) : '', due, area, project, star, unknown };
 }
-function mkDate(d, mo, y) { const t = parseD(today()); let dt = new Date(y || t.getFullYear(), mo, d); if (!y && dt < t) dt = new Date(t.getFullYear() + 1, mo, d); return isNaN(dt) || dt.getDate() !== d ? '' : isoD(dt); }
 function quickPreview(text) {
-  const q = parseQuick(text || ''); if (!q.title) return 'Try: Call Tarun tomorrow #family !';
-  return [q.due ? 'Due ' + fmtD(q.due) : 'No date', q.area || 'Personal', q.star ? '★ Today list' : ''].filter(Boolean).join(' · ');
+  const q = parseQuick(text || '');
+  if (!q.title) return 'Type a task. Add a day (tomorrow, fri, 20 dec), #family or #pace, and ! for the Today list.';
+  const when = q.due ? (daysTo(q.due) === 0 ? 'today' : daysTo(q.due) === 1 ? 'tomorrow, ' + fmtD(q.due) : fmtD(q.due)) : 'no date';
+  return `Adding <b>“${esc(q.title)}”</b> · due ${esc(when)} · ${esc(q.project ? q.project.title : areaName(q.area || 'Personal'))}${q.star ? ' · ★ Today' : ''}${q.unknown ? ` · <span style="color:var(--red)">${esc(q.unknown)} not found</span>` : ''}`;
 }
 function quickAdd(input) {
   const q = parseQuick(input.value); if (!q.title) { toast('Type a task first'); return; }
-  if (q.star && starredCount() >= 5) toast('5 tasks are already starred; added without a star'), q.star = false;
-  put('Tasks', { id: newId('T'), title: q.title, due: q.due, area: q.area || 'Personal', group: '', status: 'Open', star: q.star ? '1' : '', notes: '', repeat: '', place: '' });
+  if (q.star && starredCount() >= 5) { toast('5 tasks are already starred; added without a star'); q.star = false; }
+  put('Tasks', { id: newId('T'), title: q.title, due: q.due, area: q.area || 'Personal', project_id: q.project ? q.project.id : '', group: '', status: 'Open', star: q.star ? '1' : '', notes: '', repeat: '', place: '' });
   ST.quick = ''; toast('Added: ' + q.title); render();
 }
-const quickBar = () => `<div class="quick"><input class="search" style="margin:0" placeholder="Quick add a task" value="${esc(ST.quick)}" data-in="quick" data-enter="quickadd" enterkeyhint="done"><button class="btn org" data-act="quickadd" style="flex:none;min-width:0;padding:10px 16px">Add</button></div><div class="sub" style="margin:4px 4px 10px">${esc(quickPreview(ST.quick))}</div>`;
-const starredCount = () => rows('Tasks').filter(t => t.status === 'Open' && t.star === '1').length;
-function toggleStar(id) {
-  const t = DB.Tasks[id]; if (!t) return;
-  if (t.star !== '1' && starredCount() >= 5) { toast('Keep the Today list to 5. Unstar one first.'); return; }
-  put('Tasks', { id, star: t.star === '1' ? '' : '1' }); render();
-}
-function openSnooze(id) {
-  const t = DB.Tasks[id]; if (!t) return;
-  const d = parseD(today()), mon = addDays(((8 - d.getDay()) % 7) || 7);
-  const opts = [['Tomorrow', addDays(1)], ['In 3 days', addDays(3)], ['Next Monday', mon], ['In a week', addDays(7)], ['In a month', addDays(30)]];
-  const ov = document.createElement('div'); ov.className = 'ov';
-  ov.innerHTML = `<div class="sheet"><h3>Snooze: ${esc(t.title)}</h3><div class="card">${opts.map(([l, v]) => `<div class="row" data-snz="${v}"><div class="t"><b>${l}</b><small>${fmtD(v)}</small></div></div>`).join('')}</div>
-    <div class="f" style="margin-top:12px"><label>Or pick a date</label><input type="date" id="snzd" min="${today()}"></div><div class="btns"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="pick">Snooze</button></div></div>`;
-  document.body.appendChild(ov);
-  const go = v => { const before = { id, due: t.due, star: t.star }; put('Tasks', { id, due: v, star: '' }); ov.remove(); toast('Snoozed to ' + fmtD(v), () => { put('Tasks', before); render(); }); render(); };
-  ov.addEventListener('click', e => { const r = e.target.closest('[data-snz]'); if (r) return go(r.dataset.snz); if (e.target === ov || e.target.dataset.x === 'cancel') ov.remove(); if (e.target.dataset.x === 'pick') { const v = $('#snzd').value; if (v) go(v); else toast('Pick a date'); } });
-}
+const quickBar = () => `<div class="quick"><input class="search" style="margin:0" placeholder="Quick add a task" value="${esc(ST.quick)}" data-in="quick" data-enter="quickadd" enterkeyhint="done" autocomplete="off"><button class="btn org" data-act="quickadd" style="flex:none;min-width:0;padding:10px 16px">Add</button></div><div class="qprev" id="qprev">${quickPreview(ST.quick)}</div>`;
 
-/* ---------- money ---------- */
-const n0 = v => (v === '' || v == null || isNaN(+v)) ? 0 : +v;
-function feesDue() {
-  const by = {};
-  rows('Filings').filter(f => f.fee_status === 'Due' && n0(f.fees) > 0).forEach(f => { (by[f.client_id] = by[f.client_id] || { amt: 0, list: [] }); by[f.client_id].amt += n0(f.fees); by[f.client_id].list.push(f); });
-  return Object.keys(by).filter(id => DB.Clients[id]).map(id => ({ c: DB.Clients[id], amt: by[id].amt, list: by[id].list })).sort((a, b) => b.amt - a.amt);
-}
-const projBalance = p => Math.max(0, n0(p.quoted) - n0(p.received));
-function renewals(days) { return rows('Projects').filter(p => p.renewal && daysTo(p.renewal) !== null && daysTo(p.renewal) <= days).sort((a, b) => a.renewal.localeCompare(b.renewal)); }
-function feeReminderText(x) { return `Namaste ${x.c.name}, a gentle reminder: fees of ${money(x.amt)} are pending for ${x.list.map(f => periodLabel(f.period)).join(', ')}. Thank you. — Vaada and Associates`; }
-function markPaid(cid) {
-  const due = rows('Filings').filter(f => f.client_id === cid && f.fee_status === 'Due');
-  due.forEach(f => put('Filings', { id: f.id, fee_status: 'Paid', paid_on: today() }));
-  toast(due.length + ' fee(s) marked paid'); render();
-}
+/* ---------- GST, renewals, birthdays ---------- */
+const GST_PID = 'V02', ITR_PID = 'V01';
 function gstStatus(c) {
   const now = new Date(); let period, due;
   if (/quarter/i.test(c.filing)) { let q = Math.floor(now.getMonth() / 3) - 1, y = now.getFullYear(); if (q < 0) { q = 3; y--; } period = y + '-Q' + (q + 1); due = isoD(new Date(y, q * 3 + 3, 22)); }
@@ -300,69 +298,90 @@ function gstStatus(c) {
   const f = rows('Filings').find(x => x.client_id === c.id && x.period === period && x.filed_on);
   return { c, period, due, filed: f ? f.filed_on : '' };
 }
-
-/* ---------- GST and birthdays ---------- */
-function gstPending() {
-  return rows('Clients').filter(c => c.kind === 'GST').map(gstStatus).filter(g => !g.filed).sort((a, b) => a.due.localeCompare(b.due));
-}
+const gstPending = () => rows('Clients').filter(c => c.kind === 'GST').map(gstStatus).filter(g => !g.filed).sort((a, b) => a.due.localeCompare(b.due));
+function feeFor(cid, pid) { const e = engs().find(x => x.client_id === cid && x.project_id === pid); return e && n0(e.fee) ? e.fee : (CL(cid) || {}).fees || ''; }
 function markFiled(cid, period) {
-  const c = DB.Clients[cid] || {}, ex = rows('Filings').find(f => f.client_id === cid && f.period === period);
-  const fee = n0(c.fees) > 0 ? { fees: ex && ex.fees ? ex.fees : c.fees, fee_status: ex && ex.fee_status === 'Paid' ? 'Paid' : 'Due' } : {};
-  put('Filings', Object.assign(ex ? { id: ex.id } : { id: newId('F'), client_id: cid, period }, { filed_on: today() }, fee));
-  toast(periodLabel(period) + ' marked filed' + (fee.fee_status === 'Due' ? ' · fee ' + money(fee.fees) + ' added to dues' : '')); render();
+  const ex = rows('Filings').find(f => f.client_id === cid && f.period === period);
+  const fee = feeFor(cid, GST_PID);
+  put('Filings', Object.assign(ex ? { id: ex.id } : { id: newId('F'), client_id: cid, period }, { filed_on: today(), fees: fee }));
+  const already = ledger().some(l => l.client_id === cid && l.project_id === GST_PID && l.period === period && l.type === 'Charge');
+  if (n0(fee) > 0 && !already) put('Ledger', { id: newId('L'), date: today(), project_id: GST_PID, client_id: cid, type: 'Charge', amount: fee, period, mode: '', note: 'GST return fee' });
+  toast(periodLabel(period) + ' filed' + (n0(fee) && !already ? ' · fee ' + money(fee) + ' added' : '')); render();
+}
+function renewalsDue(days) { return engs().filter(e => e.renewal && daysTo(e.renewal) !== null && daysTo(e.renewal) <= days).sort((a, b) => a.renewal.localeCompare(b.renewal)); }
+function chargeRenewal(eid) {
+  const e = DB.ProjectClients[eid]; if (!e) return;
+  const step = { Monthly: 1, Quarterly: 3, Yearly: 12 }[e.billing] || 12;
+  if (n0(e.fee) > 0) put('Ledger', { id: newId('L'), date: today(), project_id: e.project_id, client_id: e.client_id, type: 'Charge', amount: e.fee, period: '', mode: '', note: 'Renewal till ' + fmtFull(addMonths(e.renewal || today(), step)) });
+  put('ProjectClients', { id: eid, renewal: addMonths(e.renewal || today(), step) });
+  toast('Renewal charged · next ' + fmtFull(DB.ProjectClients[eid].renewal)); render();
 }
 function birthdays() {
   const t = parseD(today());
-  return rows('Clients').filter(c => c.dob).map(c => { const d = parseD(c.dob); let b = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (b < t) b = new Date(t.getFullYear() + 1, d.getMonth(), d.getDate()); return { c, days: Math.round((b - t) / 864e5), date: b }; })
-    .filter(x => x.days <= 7).sort((a, b) => a.days - b.days);
+  return rows('Clients').filter(c => c.dob).map(c => { const d = parseD(c.dob); if (!d) return null; let b = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (b < t) b = new Date(t.getFullYear() + 1, d.getMonth(), d.getDate()); return { c, days: Math.round((b - t) / 864e5), date: b }; }).filter(x => x && x.days <= 7).sort((a, b) => a.days - b.days);
 }
-const waLink = (m, text) => { const n = String(m || '').replace(/\D/g, '').slice(-10); return n.length === 10 ? 'https://wa.me/91' + n + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
+function reminderText(c, amt) { return `Namaste ${c.name}, a gentle reminder that ${money(amt)} is pending with us. Kindly arrange the payment at your convenience. Thank you. — Nitish Agrawal`; }
+
+/* ---------- small renderers ---------- */
+function logoTile(p, big) {
+  const src = p.logo ? (/^https?:/i.test(p.logo) ? p.logo : 'images/' + p.logo) : '';
+  if (src) return `<img class="lg ${big ? 'big' : ''}" src="${esc(src)}" alt="" loading="lazy">`;
+  return `<div class="lg ${big ? 'big' : ''}" style="background:${AREA_COLOR[p.area] || '#555'};border-color:transparent">${esc(initials(p.title))}</div>`;
+}
+const cInit = c => `<div class="init ${c.kind === 'GST' ? 'p-blue' : c.kind === 'ITR' ? 'p-violet' : 'p-amber'}">${esc(initials(c.name))}</div>`;
+function dueRow(x) {
+  const w = waLink(x.c.mobile, reminderText(x.c, x.amt));
+  return `<div class="row" data-act="client" data-id="${esc(x.c.id)}">${cInit(x.c)}<div class="t"><b>${esc(x.c.name)}</b><small>${engs().filter(e => e.client_id === x.c.id && engBal(e) > 0).map(e => esc(projTitle(e.project_id))).join(', ')}</small></div><span class="amt-c">${money(x.amt)}</span>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini" data-act="pay" data-id="${esc(x.c.id)}">Paid</button></div>`;
+}
+function engRow(e, showProject) {
+  const c = CL(e.client_id), p = P(e.project_id), b = engBal(e);
+  const label = showProject ? p.title : c.name;
+  const meta = [e.billing && e.billing !== 'One-time' ? e.billing + (n0(e.fee) ? ' ' + money(e.fee) : '') : (n0(e.fee) ? money(e.fee) : e.billing), e.renewal ? 'renews ' + fmtD(e.renewal) : ''].filter(Boolean).join(' · ');
+  return `<div class="row" data-act="eng" data-id="${esc(e.id)}">${showProject ? logoTile(p) : cInit(c)}<div class="t"><b>${esc(label)}</b><small>${esc(meta || (showProject ? areaName(p.area) : c.kind))}</small></div>${b > 0 ? `<span class="pill p-red">${money(b)}</span>` : b < 0 ? `<span class="pill p-blue">Advance ${money(-b)}</span>` : ''}</div>`;
+}
+function ledgerRow(l) {
+  return `<div class="row" data-act="ledger" data-id="${esc(l.id)}"><div class="t"><b>${esc(l.note || (l.type === 'Charge' ? 'Charge' : 'Payment'))}${l.period ? ' · ' + esc(periodLabel(l.period)) : ''}</b><small>${fmtFull(l.date)} · ${esc(projTitle(l.project_id))}${l.mode ? ' · ' + esc(l.mode) : ''}</small></div><span class="${l.type === 'Charge' ? 'amt-c' : 'amt-p'}">${l.type === 'Charge' ? '' : '+ '}${money(l.amount)}</span></div>`;
+}
 
 /* ---------- views ---------- */
 function vHome() {
   const open = rows('Tasks').filter(t => t.status === 'Open');
-  const soon = open.filter(t => { const n = daysTo(t.due); return n !== null && n <= 7; }).sort((a, b) => a.due.localeCompare(b.due));
-  const gst = gstPending(), bd = birthdays(), dues = feesDue(), ren = renewals(30);
-  const bal = rows('Projects').filter(p => projBalance(p) > 0);
-  const toCollect = dues.reduce((a, x) => a + x.amt, 0) + bal.reduce((a, p) => a + projBalance(p), 0);
   const todayList = open.filter(t => t.star === '1' || (t.due && daysTo(t.due) === 0)).sort((a, b) => (b.star === '1') - (a.star === '1'));
-  const soonRest = soon.filter(t => !todayList.includes(t));
-  const h = new Date().getHours();
+  const soon = open.filter(t => !todayList.includes(t) && daysTo(t.due) !== null && daysTo(t.due) <= 7).sort((a, b) => a.due.localeCompare(b.due));
+  const gst = gstPending(), dues = duesByClient(), ren = renewalsDue(30), bd = birthdays();
+  const total = dues.reduce((a, x) => a + x.amt, 0), h = new Date().getHours();
   let s = `<div class="sub" style="margin:0 2px 12px">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
   <div class="grid">
     <div class="metric" data-act="go" data-tab="tasks"><small>Open tasks</small><b>${open.length}</b></div>
-    <div class="metric" data-act="go" data-tab="clients" data-f="GST"><small>GST to file</small><b>${gst.length}</b></div>
-    <div class="metric" data-act="go" data-tab="clients" data-f="Dues"><small>To collect</small><b>${money(toCollect) || '₹0'}</b></div>
-    <div class="metric" data-act="go" data-tab="projects"><small>Live projects</small><b>${rows('Projects').filter(p => p.status === 'Live' || p.status === 'In progress').length}</b></div>
-  </div>
-  ${quickBar()}
-  <div class="sec"><h2>Today · ${todayList.length}</h2><span class="sub">Star up to 5 tasks</span></div>
+    <div class="metric" data-act="go" data-tab="clients" data-f="GSTdue"><small>GST to file</small><b>${gst.length}</b></div>
+    <div class="metric" data-act="go" data-tab="clients" data-f="Dues"><small>To collect</small><b>${money(total) || '₹0'}</b></div>
+    <div class="metric" data-act="go" data-tab="clients" data-f="Renewals"><small>Renewals in 30 days</small><b>${ren.length}</b></div>
+  </div>${quickBar()}
+  <div class="sec"><h2>Today · ${todayList.length}</h2><span class="sub">Star up to 5</span></div>
   <div class="card">${todayList.map(taskRow).join('') || '<div class="empty">Tap ☆ on a task to put it here</div>'}</div>
   <div class="sec"><h2>Due this week and overdue</h2><a href="#" data-act="go" data-tab="tasks">All tasks</a></div>
-  <div class="card">${soonRest.slice(0, 8).map(taskRow).join('') || '<div class="empty">Nothing else due this week</div>'}</div>`;
-  if (gst.length) s += `<div class="sec"><h2>GST returns to file</h2></div><div class="card">${gst.map(g => `<div class="row" data-act="client" data-id="${esc(g.c.id)}"><div class="init p-blue">${esc(initials(g.c.name))}</div><div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' · overdue' : ''}</small></div><button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`).join('')}</div>`;
-  if (dues.length || bal.length) s += `<div class="sec"><h2>Money to collect</h2><a href="#" data-act="go" data-tab="clients" data-f="Dues">All dues</a></div><div class="card">${dues.slice(0, 6).map(duesRow).join('')}${bal.map(p => `<div class="row" data-act="project" data-id="${esc(p.id)}"><div class="init p-amber">${esc(initials(p.title))}</div><div class="t"><b>${esc(p.title)}${p.client ? ' · ' + esc(p.client) : ''}</b><small>Project balance of ${money(p.quoted)} quoted</small></div><span class="pill p-amber">${money(projBalance(p))}</span></div>`).join('')}</div>`;
-  if (ren.length) s += `<div class="sec"><h2>Renewals in the next 30 days</h2></div><div class="card">${ren.map(p => `<div class="row" data-act="project" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.title)}${p.client ? ' · ' + esc(p.client) : ''}</b><small>${money(p.annual)} a year · renews ${fmtD(p.renewal)}</small></div>${daysTo(p.renewal) < 0 ? '<span class="pill p-red">Overdue</span>' : ''}</div>`).join('')}</div>`;
-  if (bd.length) s += `<div class="sec"><h2>Birthdays this week</h2></div><div class="card">${bd.map(b => { const w = waLink(b.c.mobile, 'Happy birthday ' + b.c.name.split(' ')[0] + '! Wishing you a wonderful year ahead. — Vaada and Associates'); return `<div class="row" data-act="client" data-id="${esc(b.c.id)}"><div class="init p-violet">${esc(initials(b.c.name))}</div><div class="t"><b>${esc(b.c.name)}</b><small>${b.days === 0 ? 'Today' : b.days === 1 ? 'Tomorrow' : fmtD(isoD(b.date))}</small></div>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Wish on WhatsApp</a>` : ''}</div>`; }).join('')}</div>`;
+  <div class="card">${soon.slice(0, 8).map(taskRow).join('') || '<div class="empty">Nothing else due this week</div>'}</div>`;
+  if (gst.length) s += `<div class="sec"><h2>GST returns to file</h2><a href="#" data-act="go" data-tab="clients" data-f="GSTdue">All</a></div><div class="card">${gst.map(g => `<div class="row" data-act="client" data-id="${esc(g.c.id)}">${cInit(g.c)}<div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' · overdue' : ''}</small></div><button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`).join('')}</div>`;
+  if (dues.length) s += `<div class="sec"><h2>Money to collect · ${money(total)}</h2><a href="#" data-act="go" data-tab="clients" data-f="Dues">All</a></div><div class="card">${dues.slice(0, 6).map(dueRow).join('')}</div>`;
+  if (ren.length) s += `<div class="sec"><h2>Renewals in 30 days</h2></div><div class="card">${ren.map(renewRow).join('')}</div>`;
+  if (bd.length) s += `<div class="sec"><h2>Birthdays this week</h2></div><div class="card">${bd.map(b => { const w = waLink(b.c.mobile, 'Happy birthday ' + b.c.name.split(' ')[0] + '! Wishing you a wonderful year ahead.'); return `<div class="row" data-act="client" data-id="${esc(b.c.id)}">${cInit(b.c)}<div class="t"><b>${esc(b.c.name)}</b><small>${b.days === 0 ? 'Today' : b.days === 1 ? 'Tomorrow' : fmtD(isoD(b.date))}</small></div>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Wish</a>` : ''}</div>`; }).join('')}</div>`;
   return s;
 }
-
-function duesRow(x) {
-  const w = waLink(x.c.mobile, feeReminderText(x));
-  return `<div class="row" data-act="client" data-id="${esc(x.c.id)}"><div class="init ${x.c.kind === 'GST' ? 'p-blue' : 'p-violet'}">${esc(initials(x.c.name))}</div><div class="t"><b>${esc(x.c.name)}</b><small>${money(x.amt)} for ${x.list.map(f => periodLabel(f.period)).join(', ')}</small></div>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini" data-act="paid" data-id="${esc(x.c.id)}">Paid</button></div>`;
+function renewRow(e) {
+  const c = CL(e.client_id), p = P(e.project_id), n = daysTo(e.renewal);
+  return `<div class="row" data-act="eng" data-id="${esc(e.id)}">${logoTile(p)}<div class="t"><b>${esc(c.name)}</b><small>${esc(p.title)} · ${money(e.fee) || e.billing} · ${n < 0 ? '<span style="color:var(--red)">was due ' + fmtD(e.renewal) + '</span>' : 'renews ' + fmtD(e.renewal)}</small></div><button class="mini" data-act="renew" data-id="${esc(e.id)}">Charge renewal</button></div>`;
 }
+
 function vTasks() {
   const F = ST.taskF, q = ST.taskQ.toLowerCase();
-  let list = rows('Tasks').filter(t => (F === 'Open' ? t.status === 'Open' : t.status === F) && (!q || (t.title + ' ' + t.notes + ' ' + t.group).toLowerCase().includes(q)));
+  let list = rows('Tasks').filter(t => (F === 'Open' ? t.status === 'Open' : t.status === F) && (!q || (t.title + ' ' + t.notes + ' ' + projTitle(t.project_id)).toLowerCase().includes(q)));
   let s = quickBar() + `<input class="search" placeholder="Search tasks" value="${esc(ST.taskQ)}" data-in="taskQ"><div class="chips">${['Open', 'Someday', 'Done'].map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="tf" data-f="${f}">${f}</span>`).join('')}</div>`;
   if (F === 'Open') {
-    const st = list.filter(t => t.star === '1');
-    if (st.length) s += `<div class="sec"><h2>★ Today · ${st.length}</h2></div><div class="card">${st.map(taskRow).join('')}</div>`;
-    list = list.filter(t => t.star !== '1');
-    const groups = [['Overdue', t => daysTo(t.due) !== null && daysTo(t.due) < 0], ['This week', t => daysTo(t.due) !== null && daysTo(t.due) >= 0 && daysTo(t.due) <= 7], ['Later', t => daysTo(t.due) !== null && daysTo(t.due) > 7], ['No date', t => daysTo(t.due) === null]];
-    list.sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
-    groups.forEach(([name, fn]) => { const g = list.filter(fn); if (g.length) s += `<div class="sec"><h2>${name} · ${g.length}</h2></div><div class="card">${g.map(taskRow).join('')}</div>`; });
-    if (!list.length) s += '<div class="empty">No open tasks</div>';
+    const st = list.filter(t => t.star === '1'); if (st.length) s += `<div class="sec"><h2>★ Today · ${st.length}</h2></div><div class="card">${st.map(taskRow).join('')}</div>`;
+    list = list.filter(t => t.star !== '1').sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
+    [['Overdue', t => daysTo(t.due) !== null && daysTo(t.due) < 0], ['This week', t => daysTo(t.due) !== null && daysTo(t.due) >= 0 && daysTo(t.due) <= 7], ['Later', t => daysTo(t.due) > 7], ['No date', t => daysTo(t.due) === null]]
+      .forEach(([name, fn]) => { const g = list.filter(fn); if (g.length) s += `<div class="sec"><h2>${name} · ${g.length}</h2></div><div class="card">${g.map(taskRow).join('')}</div>`; });
+    if (!list.length && !st.length) s += '<div class="empty">No open tasks</div>';
   } else {
     list.sort((a, b) => (b.done_on || b.due || '').localeCompare(a.done_on || a.due || ''));
     s += `<div class="card">${list.slice(0, 150).map(taskRow).join('') || '<div class="empty">Nothing here</div>'}</div>`;
@@ -370,52 +389,106 @@ function vTasks() {
   return s + '<button class="fab" data-act="newtask" aria-label="Add task">+</button>';
 }
 
-const AREAS = ['All', 'Weave', 'Vaada', 'Family', "LET'S WEAVE", 'Personal'];
-function projRow(p) {
-  const img = p.image ? `<img class="thumb" src="images/${esc(p.image)}" alt="" loading="lazy">` : `<div class="init p-blue" style="border-radius:10px;width:46px;height:46px">${esc(initials(p.title))}</div>`;
-  return `<div class="row" data-act="project" data-id="${esc(p.id)}">${img}<div class="t"><b>${esc(p.title)}</b><small>${esc(p.type || p.group)}${p.date ? ' · ' + fmtD(p.date) : ''}</small></div>${statusPill(p.status)}</div>`;
+function projStats(p) {
+  const cs = engs().filter(e => e.project_id === p.id).length, ts = rows('Tasks').filter(t => t.project_id === p.id && t.status === 'Open').length;
+  return [cs ? cs + (cs === 1 ? ' client' : ' clients') : '', ts ? ts + ' open ' + (ts === 1 ? 'task' : 'tasks') : ''].filter(Boolean).join(' · ');
 }
 function vProjects() {
-  const F = ST.projF, q = ST.projQ.toLowerCase();
-  const list = rows('Projects').filter(p => (F === 'All' || p.area === F) && (!q || (p.title + ' ' + p.summary + ' ' + p.notes).toLowerCase().includes(q))).sort((a, b) => (+a.order || 999) - (+b.order || 999));
-  let s = `<input class="search" placeholder="Search projects, links and notes" value="${esc(ST.projQ)}" data-in="projQ"><div class="chips">${AREAS.map(f => `<span class="chip ${F === f ? 'on' : ''}" data-act="pf" data-f="${esc(f)}">${esc(f)}</span>`).join('')}</div>`;
-  const groups = {}; list.forEach(p => { const g = (F === 'All' ? p.area + ' · ' : '') + (p.group || 'Other'); (groups[g] = groups[g] || []).push(p); });
-  Object.keys(groups).forEach(g => s += `<div class="sec"><h2>${esc(g)} · ${groups[g].length}</h2></div><div class="card">${groups[g].map(projRow).join('')}</div>`);
-  if (!list.length) s += '<div class="empty">No projects found</div>';
+  const A = ST.area, q = ST.projQ.toLowerCase();
+  let s = `<div class="chips">${AREAS.map(([k, l]) => `<span class="chip ${A === k ? 'on' : ''}" data-act="area" data-f="${esc(k)}">${esc(l)}</span>`).join('')}</div><input class="search" placeholder="Search ${esc(areaName(A))}" value="${esc(ST.projQ)}" data-in="projQ">`;
+  const list = rows('Projects').filter(p => p.area === A && (!q || (p.title + ' ' + p.summary + ' ' + p.notes).toLowerCase().includes(q))).sort((a, b) => (+a.order || 999) - (+b.order || 999) || a.title.localeCompare(b.title));
+  const groups = {}; list.forEach(p => (groups[p.group || 'Projects'] = groups[p.group || 'Projects'] || []).push(p));
+  Object.keys(groups).forEach(g => s += `<div class="sec"><h2>${esc(g)} · ${groups[g].length}</h2></div><div class="card">${groups[g].map(p => { const b = projBal(p.id); return `<div class="row" data-act="project" data-id="${esc(p.id)}">${logoTile(p)}<div class="t"><b>${esc(p.title)}</b><small>${esc(projStats(p) || p.type || '')}</small></div>${b > 0 ? `<span class="pill p-red">${money(b)}</span>` : ''}${statusPill(p.status)}</div>`; }).join('')}</div>`);
+  if (!list.length) s += '<div class="empty">No projects here yet</div>';
   return s + '<button class="fab" data-act="newproject" aria-label="Add project">+</button>';
+}
+
+function vProject(id) {
+  const p = P(id); if (!p) return '<div class="empty">Not found</div>';
+  const es = engs().filter(e => e.project_id === id).sort((a, b) => engBal(b) - engBal(a) || CL(a.client_id).name.localeCompare(CL(b.client_id).name));
+  const ts = rows('Tasks').filter(t => t.project_id === id).sort((a, b) => (a.status === 'Done') - (b.status === 'Done') || (a.due || '9').localeCompare(b.due || '9'));
+  const lk = links(p.links), b = projBal(id);
+  const collected = ledger().filter(l => l.project_id === id && l.type === 'Payment').reduce((a, l) => a + n0(l.amount), 0);
+  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px">${logoTile(p, true)}<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:600">${esc(p.title)}</div><div class="sub">${esc([areaName(p.area), p.type].filter(Boolean).join(' · '))}</div></div>
+    <select data-act="pstatus" data-id="${esc(p.id)}" class="mini" style="padding:6px">${['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done'].map(o => `<option ${o === p.status ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+  s += `<div class="stats"><div><b>${es.length}</b><small>Clients</small></div><div><b>${ts.filter(t => t.status === 'Open').length}</b><small>Open tasks</small></div><div><b>${money(Math.max(b, 0)) || '₹0'}</b><small>To collect</small></div><div><b>${money(collected) || '₹0'}</b><small>Received</small></div></div>`;
+  s += `<div class="btns" style="margin-top:4px"><button class="btn pri" data-act="addeng" data-id="${esc(id)}">+ Client</button><button class="btn" data-act="newtask" data-project="${esc(id)}">+ Task</button></div>`;
+  if (p.summary) s += `<div class="box pre" style="margin:10px 0">${esc(p.summary)}</div>`;
+  s += `<div class="sec"><h2>Clients · ${es.length}</h2></div><div class="card">${es.map(e => engRow(e, false)).join('') || '<div class="empty">No clients yet. Tap + Client.</div>'}</div>`;
+  s += `<div class="sec"><h2>Tasks · ${ts.filter(t => t.status === 'Open').length} open</h2></div><div class="card">${ts.slice(0, 40).map(taskRow).join('') || '<div class="empty">No tasks yet. Tap + Task.</div>'}</div>`;
+  if (lk.length) s += `<div class="sec"><h2>Links</h2></div><div class="btns" style="margin-top:0">${lk.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>`;
+  if (p.notes) s += `<details class="box sel" style="margin:10px 0"><summary>Notes and logins</summary><div class="pre" style="margin-top:10px">${esc(p.notes)}</div></details>`;
+  s += `<div class="btns"><button class="btn" data-act="editproject" data-id="${esc(id)}">Edit project</button></div>`;
+  return s;
+}
+
+function vEng(id) {
+  const e = DB.ProjectClients[id]; if (!e || !CL(e.client_id) || !P(e.project_id)) return '<div class="empty">Not found</div>';
+  const c = CL(e.client_id), p = P(e.project_id), L = engLedger(e).sort((a, b) => (b.date || '').localeCompare(a.date || '')), b = bal(L);
+  const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
+  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${logoTile(p, true)}<div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(p.title)} · ${esc(areaName(p.area))}</div></div></div>`;
+  s += b > 0 ? `<div class="banner" style="background:var(--redbg);color:var(--red)"><span class="grow">Balance due ${money(b)}</span>${waLink(c.mobile) ? `<a class="mini" href="${waLink(c.mobile, reminderText(c, b))}" target="_blank" rel="noopener">Remind</a>` : ''}</div>` : `<div class="banner" style="background:var(--greenbg);color:var(--green)">${b < 0 ? 'Advance ' + money(-b) : 'No balance due'}</div>`;
+  if (e.renewal && daysTo(e.renewal) <= 30) s += `<div class="banner"><span class="grow">Renewal ${daysTo(e.renewal) < 0 ? 'was due' : 'due'} ${fmtFull(e.renewal)}</span><button class="mini" data-act="renew" data-id="${esc(e.id)}">Charge renewal</button></div>`;
+  if (p.id === GST_PID && c.kind === 'GST') { const g = gstStatus(c); if (!g.filed) s += `<div class="banner"><span class="grow">${periodLabel(g.period)} return due ${fmtD(g.due)}</span><button class="mini" data-act="filed" data-id="${esc(c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`; }
+  s += `<div class="btns"><button class="btn pri" data-act="addpay" data-id="${esc(e.id)}">+ Payment</button><button class="btn" data-act="addcharge" data-id="${esc(e.id)}">+ Charge</button></div>`;
+  s += `<div class="card">${kv('Billing', esc(e.billing))}${kv('Fee', money(e.fee))}${kv('Started', e.start ? fmtFull(e.start) : '')}${kv('Next renewal', e.renewal ? fmtFull(e.renewal) : '')}${kv('Status', esc(e.status))}</div>`;
+  if (e.notes) s += `<div class="box pre sel" style="margin-top:10px">${esc(e.notes)}</div>`;
+  s += `<div class="sec"><h2>Charges and payments</h2></div><div class="card">${L.map(ledgerRow).join('') || '<div class="empty">Nothing recorded yet</div>'}</div>`;
+  s += `<div class="btns"><button class="btn" data-act="client" data-id="${esc(c.id)}">Open client</button><button class="btn" data-act="editeng" data-id="${esc(e.id)}">Edit</button></div>`;
+  return s;
 }
 
 function vClients() {
   const F = ST.cliF, q = ST.cliQ.toLowerCase();
   const match = c => !q || [c.name, c.pan, c.gstin, c.mobile, c.id, c.email].join(' ').toLowerCase().includes(q);
-  let s = `<input class="search" placeholder="Search name, PAN, GSTIN or mobile" value="${esc(ST.cliQ)}" data-in="cliQ"><div class="chips">${[['All', 'All'], ['ITR', 'ITR'], ['GST', 'GST'], ['GSTdue', 'GST due dates'], ['Dues', 'Fees due']].map(([f, l]) => `<span class="chip ${F === f ? 'on' : ''}" data-act="cf" data-f="${f}">${l}</span>`).join('')}</div>`;
+  let s = `<input class="search" placeholder="Search name, PAN, GSTIN or mobile" value="${esc(ST.cliQ)}" data-in="cliQ"><div class="chips">${[['All', 'All'], ['Business', 'Business'], ['ITR', 'ITR'], ['GST', 'GST'], ['GSTdue', 'GST due dates'], ['Dues', 'Dues'], ['Renewals', 'Renewals']].map(([f, l]) => `<span class="chip ${F === f ? 'on' : ''}" data-act="cf" data-f="${f}">${l}</span>`).join('')}</div>`;
   if (F === 'GSTdue') {
     const st = rows('Clients').filter(c => c.kind === 'GST' && match(c)).map(gstStatus).sort((a, b) => (!!a.filed - !!b.filed) || a.due.localeCompare(b.due));
-    const left = st.filter(g => !g.filed).length;
-    s += `<div class="sub" style="margin:0 4px 10px">${left} of ${st.length} returns still to file for the latest period. Monthly returns are due on the 20th, quarterly on the 22nd.</div>`;
+    s += `<div class="sub" style="margin:0 4px 10px">${st.filter(g => !g.filed).length} of ${st.length} returns left for the latest period. Monthly returns are due on the 20th, quarterly on the 22nd.</div>`;
     return s + `<div class="card">${st.map(g => { const n = daysTo(g.due); const pill = g.filed ? `<span class="pill p-green">Filed ${fmtD(g.filed)}</span>` : n < 0 ? '<span class="pill p-red">Overdue</span>' : n <= 5 ? `<span class="pill p-amber">${n === 0 ? 'Today' : n + ' days'}</span>` : '';
-      return `<div class="row" data-act="client" data-id="${esc(g.c.id)}"><div class="init p-blue">${esc(initials(g.c.name))}</div><div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · ${esc(g.c.filing)} · due ${fmtD(g.due)}</small></div>${pill}${g.filed ? '' : `<button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button>`}</div>`; }).join('') || '<div class="empty">No GST clients</div>'}</div>`;
+      return `<div class="row" data-act="client" data-id="${esc(g.c.id)}">${cInit(g.c)}<div class="t"><b>${esc(g.c.name)}</b><small>${periodLabel(g.period)} · ${esc(g.c.filing)} · due ${fmtD(g.due)}</small></div>${pill}${g.filed ? '' : `<button class="mini" data-act="filed" data-id="${esc(g.c.id)}" data-p="${esc(g.period)}">Mark filed</button>`}</div>`; }).join('') || '<div class="empty">No GST clients</div>'}</div>`;
   }
-  if (F === 'Dues') {
-    const d = feesDue().filter(x => match(x.c)), tot = d.reduce((a, x) => a + x.amt, 0);
-    s += `<div class="sub" style="margin:0 4px 10px">${money(tot) || '₹0'} due from ${d.length} client(s). Filed returns with a fee are added here until marked paid.</div>`;
-    return s + `<div class="card">${d.map(duesRow).join('') || '<div class="empty">No fees due</div>'}</div>`;
-  }
-  const list = rows('Clients').filter(c => (F === 'All' || c.kind === F) && match(c)).sort((a, b) => a.id.localeCompare(b.id));
-  const pend = new Set(gstPending().map(g => g.c.id)), owe = {}; feesDue().forEach(x => owe[x.c.id] = x.amt);
-  s += `<div class="card">${list.map(c => `<div class="row" data-act="client" data-id="${esc(c.id)}"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}">${esc(initials(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${esc(c.id)} · ${esc(c.kind === 'GST' ? c.gstin : c.pan)}${c.mobile ? ' · ' + esc(c.mobile) : ''}</small></div>${owe[c.id] ? `<span class="pill p-red">${money(owe[c.id])}</span>` : ''}${pend.has(c.id) ? '<span class="pill p-amber">To file</span>' : ''}</div>`).join('') || '<div class="empty">No clients found</div>'}</div>`;
+  if (F === 'Dues') { const d = duesByClient().filter(x => match(x.c)); s += `<div class="sub" style="margin:0 4px 10px">${money(d.reduce((a, x) => a + x.amt, 0)) || '₹0'} due from ${d.length} client(s), across all projects.</div>`; return s + `<div class="card">${d.map(dueRow).join('') || '<div class="empty">No dues</div>'}</div>`; }
+  if (F === 'Renewals') { const r = engs().filter(e => e.renewal && match(CL(e.client_id))).sort((a, b) => a.renewal.localeCompare(b.renewal)); return s + `<div class="card">${r.map(renewRow).join('') || '<div class="empty">No renewal dates set</div>'}</div>`; }
+  const list = rows('Clients').filter(c => (F === 'All' || c.kind === F) && match(c)).sort((a, b) => a.name.localeCompare(b.name));
+  const owe = {}; duesByClient().forEach(x => owe[x.c.id] = x.amt);
+  s += `<div class="card">${list.map(c => { const ps = engs().filter(e => e.client_id === c.id).map(e => projTitle(e.project_id)); return `<div class="row" data-act="client" data-id="${esc(c.id)}">${cInit(c)}<div class="t"><b>${esc(c.name)}</b><small>${esc(ps.join(', ') || c.kind)}</small></div>${owe[c.id] ? `<span class="pill p-red">${money(owe[c.id])}</span>` : ''}</div>`; }).join('') || '<div class="empty">No clients found</div>'}</div>`;
   return s + '<button class="fab" data-act="newclient" aria-label="Add client">+</button>';
 }
 
-function vMore() {
-  const fam = rows('Projects').filter(p => p.area === 'Family').sort((a, b) => (+a.order) - (+b.order));
-  const vid = rows('Projects').filter(p => p.area === "LET'S WEAVE").sort((a, b) => (+a.order) - (+b.order));
-  const openFor = title => rows('Tasks').filter(t => t.status === 'Open' && t.group === title).length;
-  return `<div class="sec"><h2>Nitish and family</h2></div><div class="card">${fam.map(p => `<div class="row" data-act="project" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.title)}</b><small>${openFor(p.title)} open tasks</small></div><span class="sub">›</span></div>`).join('')}</div>
-  <div class="sec"><h2>LET'S WEAVE</h2></div><div class="card">${vid.map(projRow).join('')}</div>
-  <div class="sec"><h2>Settings</h2></div><div class="card">
-    <div class="row" data-act="settings"><div class="t"><b>Settings and about</b><small>PIN, sync, upgrade, Google Sheet</small></div><span class="sub">›</span></div>
-  </div>`;
+function vClient(id) {
+  const c = CL(id); if (!c) return '<div class="empty">Not found</div>';
+  const es = engs().filter(e => e.client_id === id), b = clientBal(id);
+  const fil = rows('Filings').filter(f => f.client_id === id).sort((a, b) => b.period.localeCompare(a.period));
+  const L = ledger().filter(l => l.client_id === id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const kv = (k, v, cp) => v ? `<div class="kv"><span>${k}</span><b class="sel">${esc(v)}</b>${cp ? `<button class="mini" data-act="copy" data-v="${esc(v)}">Copy</button>` : ''}</div>` : '';
+  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="init ${c.kind === 'GST' ? 'p-blue' : c.kind === 'ITR' ? 'p-violet' : 'p-amber'}" style="width:52px;height:52px;font-size:17px">${esc(initials(c.name))}</div><div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(c.id)} · ${esc(c.kind)}${c.filing && c.kind !== 'Business' ? ' · ' + esc(c.filing) : ''}</div></div></div>`;
+  if (c.kind === 'GST') { const g = gstStatus(c); s += g.filed ? `<div class="banner" style="background:var(--greenbg);color:var(--green)">${periodLabel(g.period)} return filed on ${fmtD(g.filed)}</div>` : `<div class="banner"><span class="grow">${periodLabel(g.period)} return due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' (overdue)' : ''}</span><button class="mini" data-act="filed" data-id="${esc(c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`; }
+  if (b > 0) { const w = waLink(c.mobile, reminderText(c, b)); s += `<div class="banner" style="background:var(--redbg);color:var(--red)"><span class="grow">Balance due ${money(b)}</span>${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini" data-act="pay" data-id="${esc(c.id)}">Record payment</button></div>`; }
+  s += `<div class="btns">${c.mobile ? `<a class="btn" href="tel:${esc(c.mobile)}">Call</a>` : ''}${waLink(c.mobile) ? `<a class="btn" href="${waLink(c.mobile)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.email ? `<a class="btn" href="mailto:${esc(c.email)}">Email</a>` : ''}</div>`;
+  s += `<div class="sec"><h2>Projects · ${es.length}</h2><button class="lnk" data-act="addeng2" data-id="${esc(id)}">Add to a project</button></div><div class="card">${es.map(e => engRow(e, true)).join('') || '<div class="empty">Not linked to any project yet</div>'}</div>`;
+  const info = kv('GSTIN', c.gstin, 1) + kv('PAN', c.pan, 1) + kv('User ID', c.user_id, 1) + kv('Mobile', c.mobile, 1) + kv('Email', c.email, 1) + kv('Date of birth', c.dob ? fmtFull(c.dob) : '') + kv('Address', c.address);
+  if (info) s += `<div class="sec"><h2>Details</h2></div><div class="card">${info}</div>`;
+  if (c.kind !== 'Business') s += `<div class="sec"><h2>Logins and IDs</h2></div><div class="card" id="secrets"><div class="row" data-act="secrets" data-id="${esc(c.id)}"><div class="t"><b>Show passwords and Aadhaar</b><small>Fetched from the sheet only when you tap</small></div><span class="sub">🔒</span></div></div>`;
+  const dr = [['Client folder', c.drive], ['Documents', c.docs_folder], ['Returns', c.returns_folder]].filter(x => safeUrl(x[1]));
+  if (dr.length) s += `<div class="sec"><h2>Google Drive</h2></div><div class="btns" style="margin-top:0">${dr.map(x => `<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join('')}</div>`;
+  if (c.notes) s += `<div class="box pre sel" style="margin:8px 0">${esc(c.notes)}</div>`;
+  s += `<div class="sec"><h2>Charges and payments</h2></div><div class="card">${L.slice(0, 30).map(ledgerRow).join('') || '<div class="empty">Nothing recorded yet</div>'}</div>`;
+  if (c.kind === 'ITR' || c.kind === 'GST' || fil.length) s += `<div class="sec"><h2>Filing history · ${fil.length}</h2><button class="lnk" data-act="newfiling" data-id="${esc(id)}">Add</button></div><div class="card">${fil.map(f => {
+    const docs = String(f.docs || '').split('\n').map(x => x.trim()).filter(safeUrl), amt = f.amount ? (c.kind === 'GST' ? 'Taxable ' : 'Income ') + money(f.amount) : '';
+    return `<div class="row" data-act="filing" data-id="${esc(f.id)}"><div class="t"><b>${esc(periodLabel(f.period))}</b><small>${[amt, f.tax_paid ? 'Tax ' + money(f.tax_paid) : '', f.docs_issued ? f.docs_issued + ' docs' : '', f.fees ? 'Fee ' + money(f.fees) : ''].filter(Boolean).join(' · ')}</small>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${safeUrl(f.folder) ? `<a class="mini" href="${esc(f.folder)}" target="_blank" rel="noopener">Folder ↗</a>` : ''}${docs.map((u, i) => `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">Doc ${i + 1}</a>`).join('')}</div></div>
+      ${f.filed_on ? `<span class="pill p-green">Filed ${fmtD(f.filed_on)}</span>` : '<span class="pill p-grey">Recorded</span>'}</div>`; }).join('') || '<div class="empty">No filings yet</div>'}</div>`;
+  s += `<div class="btns"><button class="btn" data-act="editclient" data-id="${esc(id)}">Edit client</button></div>`;
+  return s;
+}
+async function showSecrets(id) {
+  const box = $('#secrets'); if (!box) return;
+  box.innerHTML = '<div class="empty">Loading…</div>';
+  try {
+    const j = await api('secret', { client_id: id });
+    box.innerHTML = (j.items.map(it => `<div class="kv"><span>${esc(it.field)}</span><b class="sel">${esc(it.value)}</b><button class="mini" data-act="copy" data-v="${esc(it.value)}">Copy</button></div>`).join('') || '<div class="empty">Nothing saved yet</div>') + `<div class="row" data-act="editsecret" data-id="${esc(id)}"><div class="t"><b style="color:var(--blue)">Add or change a login</b></div></div>`;
+  } catch (e) { box.innerHTML = `<div class="empty">${esc(navigator.onLine ? e.message : 'Connect to the internet to see logins')}</div>`; }
 }
 
 function vSettings() {
@@ -428,121 +501,112 @@ function vSettings() {
     <div class="row" data-act="upgrade"><div class="t"><b>Upgrade to latest version</b><small>Clears the cached app and reloads</small></div></div>
     <div class="row" data-act="logout"><div class="t"><b style="color:var(--red)">Log out</b><small>Removes data saved on this phone</small></div></div>
   </div>
+  <div class="sec"><h2>Quick add tips</h2></div><div class="box sub">Days: today, tomorrow, fri, next week, in 3 days, 20 dec, 5/1 (day first).<br>Tags: #family #vaada #weave #personal #lw, or a project name like #pace #pulse #gst.<br>Add ! to put the task in the Today list.</div>
   <div class="sub" style="margin:12px 4px">${QUEUE.length ? QUEUE.length + ' change(s) waiting to sync. ' : 'All changes synced. '}Last sync: ${DB.since ? new Date(DB.since).toLocaleString('en-IN') : 'never'}</div>`;
-}
-
-function vProject(id) {
-  const p = DB.Projects[id]; if (!p) return '<div class="empty">Not found</div>';
-  const rel = rows('Tasks').filter(t => t.group === p.title).sort((a, b) => (a.status === 'Done') - (b.status === 'Done') || (a.due || '9').localeCompare(b.due || '9'));
-  const lk = links(p.links);
-  let s = p.image ? `<img class="hero-img" src="images/${esc(p.image)}" alt="${esc(p.title)}">` : '';
-  s += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="flex:1"><div style="font-size:20px;font-weight:600">${esc(p.title)}</div><div class="sub">${esc([p.area, p.type, p.date ? fmtD(p.date) : ''].filter(Boolean).join(' · '))}</div></div>
-    <select data-act="pstatus" data-id="${esc(p.id)}" class="mini" style="padding:6px">${['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done'].map(o => `<option ${o === p.status ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
-  if (p.summary) s += `<div class="box pre" style="margin:10px 0">${esc(p.summary)}</div>`;
-  if (p.client || p.quoted || p.annual || p.renewal) {
-    const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b>${v}</b></div>` : '';
-    s += `<div class="sec"><h2>Client and money</h2></div><div class="card">${kv('Client', esc(p.client))}${kv('Quoted', money(p.quoted))}${kv('Received', p.quoted ? money(n0(p.received)) : '')}${kv('Balance', projBalance(p) ? `<span style="color:var(--red)">${money(projBalance(p))}</span>` : (p.quoted ? 'Nil' : ''))}${kv('Annual charge', money(p.annual))}${kv('Renews on', p.renewal ? fmtFull(p.renewal) : '')}</div>`;
-  }
-  if (lk.length) s += `<div class="btns">${lk.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>`;
-  if (p.notes) s += `<details class="box" style="margin:10px 0"><summary>Notes and logins</summary><div class="pre" style="margin-top:10px">${esc(p.notes)}</div></details>`;
-  s += `<div class="sec"><h2>Tasks · ${rel.filter(t => t.status === 'Open').length} open</h2><a href="#" data-act="newtask" data-group="${esc(p.title)}" data-area="${esc(p.area)}">Add task</a></div><div class="card">${rel.map(taskRow).join('') || '<div class="empty">No tasks yet</div>'}</div>`;
-  s += `<div class="btns"><button class="btn" data-act="editproject" data-id="${esc(p.id)}">Edit project</button></div>`;
-  return s;
-}
-
-function vClient(id) {
-  const c = DB.Clients[id]; if (!c) return '<div class="empty">Not found</div>';
-  const fil = rows('Filings').filter(f => f.client_id === id).sort((a, b) => b.period.localeCompare(a.period));
-  const wa = waLink(c.mobile);
-  const kv = (k, v, cp) => v ? `<div class="kv"><span>${k}</span><b>${esc(v)}</b>${cp ? `<button class="mini" data-act="copy" data-v="${esc(v)}">Copy</button>` : ''}</div>` : '';
-  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="init ${c.kind === 'GST' ? 'p-blue' : 'p-violet'}" style="width:52px;height:52px;font-size:17px">${esc(initials(c.name))}</div><div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(c.id)} · ${esc(c.kind)}${c.filing ? ' · ' + esc(c.filing) : ''}${c.fees ? ' · ' + money(c.fees) : ''}</div></div></div>`;
-  if (c.kind === 'GST') { const g = gstStatus(c); s += g.filed ? `<div class="banner" style="background:var(--greenbg);color:var(--green)">${periodLabel(g.period)} return filed on ${fmtD(g.filed)}</div>` : `<div class="banner">${periodLabel(g.period)} return due ${fmtD(g.due)}${daysTo(g.due) < 0 ? ' (overdue)' : ''}<button class="mini" data-act="filed" data-id="${esc(c.id)}" data-p="${esc(g.period)}">Mark filed</button></div>`; }
-  const due = feesDue().find(x => x.c.id === c.id);
-  if (due) { const w = waLink(c.mobile, feeReminderText(due)); s += `<div class="banner" style="background:var(--redbg);color:var(--red)">Fees due ${money(due.amt)} · ${due.list.map(f => periodLabel(f.period)).join(', ')}${w ? `<a class="mini" href="${w}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini" data-act="paid" data-id="${esc(c.id)}">Mark paid</button></div>`; }
-  s += `<div class="btns">${c.mobile ? `<a class="btn" href="tel:${esc(c.mobile)}">Call</a>` : ''}${wa ? `<a class="btn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${c.email ? `<a class="btn" href="mailto:${esc(c.email)}">Email</a>` : ''}</div>`;
-  s += `<div class="card">${kv('GSTIN', c.gstin, 1)}${kv('PAN', c.pan, 1)}${kv('User ID', c.user_id, 1)}${kv('Mobile', c.mobile, 1)}${kv('Email', c.email, 1)}${kv('Date of birth', c.dob ? fmtFull(c.dob) : '')}${kv('Address', c.address)}</div>`;
-  s += `<div class="sec"><h2>Logins and IDs</h2></div><div class="card" id="secrets"><div class="row" data-act="secrets" data-id="${esc(c.id)}"><div class="t"><b>Show passwords and Aadhaar</b><small>Fetched from the sheet only when you tap</small></div><span class="sub">🔒</span></div></div>`;
-  s += `<div class="sec"><h2>Google Drive</h2></div><div class="btns">${[['Client folder', c.drive], ['Documents', c.docs_folder], ['Returns', c.returns_folder]].filter(x => safeUrl(x[1])).map(x => `<a class="btn" href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join('') || '<span class="sub">No folders saved</span>'}</div>`;
-  if (c.notes) s += `<div class="box pre" style="margin-bottom:8px">${esc(c.notes)}</div>`;
-  s += `<div class="sec"><h2>Filing history · ${fil.length}</h2><a href="#" data-act="newfiling" data-id="${esc(c.id)}">Add</a></div><div class="card">${fil.map(f => {
-    const docs = String(f.docs || '').split('\n').map(x => x.trim()).filter(safeUrl);
-    const amt = f.amount ? (c.kind === 'GST' ? 'Taxable ' : 'Income ') + money(f.amount) : '';
-    return `<div class="row" data-act="filing" data-id="${esc(f.id)}"><div class="t"><b>${esc(periodLabel(f.period))}</b><small>${[amt, f.tax_paid ? 'Tax ' + money(f.tax_paid) : '', f.docs_issued ? f.docs_issued + ' docs' : '', f.fees ? 'Fees ' + money(f.fees) : ''].filter(Boolean).join(' · ')}</small>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${safeUrl(f.folder) ? `<a class="mini" href="${esc(f.folder)}" target="_blank" rel="noopener">Folder ↗</a>` : ''}${docs.map((u, i) => `<a class="mini" href="${esc(u)}" target="_blank" rel="noopener">Doc ${i + 1}</a>`).join('')}</div></div>
-      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${f.filed_on ? `<span class="pill p-green">Filed ${fmtD(f.filed_on)}</span>` : '<span class="pill p-grey">Recorded</span>'}${f.fee_status === 'Due' ? `<span class="pill p-red">Fee ${money(f.fees)} due</span>` : f.fee_status === 'Paid' ? `<span class="pill p-blue">Fee paid${f.paid_on ? ' ' + fmtD(f.paid_on) : ''}</span>` : ''}</div></div>`;
-  }).join('') || '<div class="empty">No filings recorded</div>'}</div>`;
-  s += `<div class="btns"><button class="btn" data-act="editclient" data-id="${esc(c.id)}">Edit client</button></div>`;
-  return s;
-}
-
-async function showSecrets(id) {
-  const box = $('#secrets'); if (!box) return;
-  box.innerHTML = '<div class="empty">Loading…</div>';
-  try {
-    const j = await api('secret', { client_id: id });
-    box.innerHTML = (j.items.map(it => `<div class="kv"><span>${esc(it.field)}</span><b>${esc(it.value)}</b><button class="mini" data-act="copy" data-v="${esc(it.value)}">Copy</button></div>`).join('') || '<div class="empty">Nothing saved yet</div>') +
-      `<div class="row" data-act="editsecret" data-id="${esc(id)}"><div class="t"><b style="color:var(--blue)">Add or change a login</b></div></div>`;
-  } catch (e) { box.innerHTML = `<div class="empty">${esc(navigator.onLine ? e.message : 'Connect to the internet to see logins')}</div>`; }
 }
 
 /* ---------- forms ---------- */
 function form(title, fields, row, onSave, onDelete) {
   const ov = document.createElement('div'); ov.className = 'ov';
   ov.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3>${fields.map(([k, label, type, opts]) => {
-    const v = row[k] == null ? '' : row[k];
-    let inp;
+    if (type === 'note') return `<div class="sub" data-f="${k}" style="margin:-4px 0 12px">${esc(label)}</div>`;
+    const v = row[k] == null ? '' : row[k]; let inp;
     if (type === 'textarea') inp = `<textarea name="${k}">${esc(v)}</textarea>`;
     else if (type === 'select') inp = `<select name="${k}">${opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
-    else inp = `<input name="${k}" type="${type || 'text'}" value="${esc(v)}" ${type === 'tel' ? 'inputmode="numeric"' : ''}>`;
-    return `<div class="f"><label>${esc(label)}</label>${inp}</div>`;
+    else inp = `<input name="${k}" type="${type === 'money' ? 'text' : (type || 'text')}" value="${esc(v)}" ${type === 'money' || type === 'tel' ? 'inputmode="numeric"' : ''} autocomplete="off">`;
+    return `<div class="f" data-f="${k}"><label>${esc(label)}</label>${inp}</div>`;
   }).join('')}<div class="err" hidden></div><div class="btns"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="save">Save</button></div>${onDelete ? '<div class="btns"><button class="btn dan" data-x="del">Delete</button></div>' : ''}</div>`;
   document.body.appendChild(ov);
-  const close = () => ov.remove();
   ov.addEventListener('click', e => {
-    if (e.target === ov || e.target.dataset.x === 'cancel') close();
-    if (e.target.dataset.x === 'del' && confirm('Delete this?')) { onDelete(); close(); }
+    if (e.target === ov || e.target.dataset.x === 'cancel') ov.remove();
+    if (e.target.dataset.x === 'del' && confirm('Delete this?')) { onDelete(); ov.remove(); }
     if (e.target.dataset.x === 'save') {
-      const data = {}; ov.querySelectorAll('[name]').forEach(el => data[el.name] = el.value.trim());
-      const err = onSave(data);
-      if (err) { const eb = ov.querySelector('.err'); eb.textContent = err; eb.hidden = false; return; }
-      close();
+      const d = {}; ov.querySelectorAll('[name]').forEach(el => d[el.name] = el.value.trim());
+      fields.filter(f => f[2] === 'money').forEach(f => d[f[0]] = d[f[0]].replace(/[₹,\s]/g, ''));
+      const err = onSave(d); if (err) { const eb = ov.querySelector('.err'); eb.textContent = err; eb.hidden = false; return; }
+      ov.remove();
     }
   });
-  const first = ov.querySelector('input,textarea'); if (first && !row.id) setTimeout(() => first.focus(), 50);
+  return ov;
 }
-const REPEATS = [['', 'Does not repeat'], ['weekly:0', 'Every Sunday'], ['monthly:1', 'Every month on 1st'], ['monthly:15', 'Every month on 15th'], ['monthly:20', 'Every month on 20th'], ['nth:1:0', 'Every 1st Sunday'], ['nth:2:0', 'Every 2nd Sunday'], ['nth:3:0', 'Every 3rd Sunday'], ['nth:4:0', 'Every 4th Sunday']];
-function groupOptions() { return [''].concat([...new Set(rows('Projects').filter(p => ['Family', 'Vaada', 'Weave', 'Personal', "LET'S WEAVE"].includes(p.area)).map(p => p.title).concat(rows('Tasks').map(t => t.group)).filter(Boolean))].sort()); }
+const REPEATS = [['', 'Does not repeat'], ['weekly:0', 'Every Sunday'], ['monthly:1', 'Every month on 1st'], ['monthly:20', 'Every month on 20th'], ['nth:1:0', 'Every 1st Sunday'], ['nth:2:0', 'Every 2nd Sunday'], ['nth:3:0', 'Every 3rd Sunday'], ['nth:4:0', 'Every 4th Sunday']];
+const projOptions = (blank) => (blank ? [['', blank]] : []).concat(AREAS.flatMap(([a]) => rows('Projects').filter(p => p.area === a).sort((x, y) => x.title.localeCompare(y.title)).map(p => [p.id, areaName(a) + ' · ' + p.title])));
 function openTaskForm(t, preset) {
-  const row = t || Object.assign({ status: 'Open', area: 'Personal', due: today() }, preset || {});
+  const row = t || Object.assign({ status: 'Open', due: today() }, preset || {});
   const reps = REPEATS.slice(); if (row.repeat && !reps.some(r => r[0] === row.repeat)) reps.push([row.repeat, repeatLabel(row.repeat)]);
-  form(t ? 'Edit task' : 'New task', [['title', 'Task', 'text'], ['due', 'Due date', 'date'], ['repeat', 'Repeat', 'select', reps], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Project or section', 'select', groupOptions()], ['place', 'Place', 'text'], ['notes', 'Notes', 'textarea'], ['status', 'Status', 'select', ['Open', 'Someday', 'Done']], ['star', 'Today list', 'select', [['', 'No'], ['1', '★ Starred']]]], row,
-    d => { if (!d.title) return 'Enter the task'; put('Tasks', Object.assign({ id: row.id || newId('T') }, d, { done_on: d.status === 'Done' ? (row.done_on || today()) : '' })); render(); },
+  form(t ? 'Edit task' : 'New task', [['title', 'Task', 'text'], ['due', 'Due date', 'date'], ['project_id', 'Project', 'select', projOptions('No project')], ['area', 'Area (when no project)', 'select', AREAS.map(a => [a[0], a[1]])], ['repeat', 'Repeat', 'select', reps], ['place', 'Place', 'text'], ['notes', 'Notes', 'textarea'], ['star', 'Today list', 'select', [['', 'No'], ['1', '★ Starred']]], ['status', 'Status', 'select', ['Open', 'Someday', 'Done']]], row,
+    d => { if (!d.title) return 'Enter the task'; if (d.project_id) d.area = P(d.project_id).area; put('Tasks', Object.assign({ id: row.id || newId('T') }, d, { done_on: d.status === 'Done' ? (row.done_on || today()) : '' })); render(); },
     t ? () => { put('Tasks', { id: t.id, status: 'Deleted' }); render(); } : null);
 }
 function openProjectForm(p) {
-  const row = p || { status: 'Open', area: ST.projF === 'All' ? 'Weave' : ST.projF, order: 999 };
-  form(p ? 'Edit project' : 'New project', [['title', 'Name', 'text'], ['area', 'Area', 'select', AREAS.slice(1)], ['group', 'Group', 'text'], ['type', 'Type', 'text'], ['status', 'Status', 'select', ['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done']], ['date', 'Date', 'date'], ['client', 'Client', 'text'], ['quoted', 'Amount quoted (₹)', 'tel'], ['received', 'Amount received (₹)', 'tel'], ['annual', 'Annual charge (₹)', 'tel'], ['renewal', 'Next renewal date', 'date'], ['summary', 'Summary', 'textarea'], ['links', 'Links (one per line: Label | https://...)', 'textarea'], ['notes', 'Notes and logins', 'textarea'], ['image', 'Image file in images folder', 'text']], row,
-    d => { if (!d.title) return 'Enter a name'; put('Projects', Object.assign({ id: row.id || newId('P'), order: row.order || 999 }, d)); render(); },
+  const row = p || { status: 'Open', area: ST.area, group: 'Projects', order: 999 };
+  form(p ? 'Edit project' : 'New project', [['title', 'Name', 'text'], ['area', 'Section', 'select', AREAS.map(a => [a[0], a[1]])], ['group', 'Group (e.g. Products, Practice)', 'text'], ['type', 'Type (e.g. Windows software, Service)', 'text'], ['status', 'Status', 'select', ['Open', 'In progress', 'Live', 'Planning', 'Someday', 'Done']], ['logo', 'Logo (file in images folder, or a link)', 'text'], ['summary', 'Summary', 'textarea'], ['links', 'Links (one per line: Label | https://...)', 'textarea'], ['notes', 'Notes and logins', 'textarea']], row,
+    d => { if (!d.title) return 'Enter a name'; const id = row.id || newId('P'); put('Projects', Object.assign({ id, order: row.order || 999 }, d)); ST.area = d.area; if (!row.id) push('project', id); else render(); },
     p ? () => { put('Projects', { id: p.id, status: 'Deleted' }); back(); } : null);
 }
-function nextClientId(kind) { const n = rows('Clients').concat(Object.values(DB.Clients)).filter(c => c.id.startsWith(kind)).map(c => +c.id.slice(3) || 0); return kind + pad3((n.length ? Math.max(...n) : 0) + 1); }
-const pad3 = n => String(n).padStart(3, '0');
+const BILLING = ['One-time', 'Monthly', 'Quarterly', 'Yearly'];
+function nextClientId(kind) { const pre = kind === 'Business' ? 'BIZ' : kind; const n = Object.values(DB.Clients).filter(c => c.id.startsWith(pre)).map(c => +c.id.slice(pre.length) || 0); return pre + String((n.length ? Math.max(...n) : 0) + 1).padStart(3, '0'); }
+function openEngForm(pid, cid) {
+  const p = P(pid), fixedClient = cid && CL(cid);
+  const clientOpts = [['new', '+ New client']].concat(rows('Clients').sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, c.name + ' · ' + c.kind]));
+  const fields = [];
+  if (!pid) fields.push(['project_id', 'Project', 'select', projOptions()]);
+  if (!fixedClient) fields.push(['client_id', 'Client', 'select', clientOpts], ['note1', 'For a new client fill these:', 'note'], ['new_name', 'New client name', 'text'], ['new_kind', 'Type', 'select', ['Business', 'ITR', 'GST']], ['new_mobile', 'Mobile', 'tel']);
+  fields.push(['start', 'Start date', 'date'], ['billing', 'Billing', 'select', BILLING], ['fee', 'Fee per billing (₹)', 'money'], ['renewal', 'Next renewal date (if recurring)', 'date'], ['charge', 'Sale or first charge now (₹, optional)', 'money'], ['paid', 'Amount received now (₹, optional)', 'money'], ['notes', 'Notes (logins, keys, terms)', 'textarea']);
+  const ov = form((p ? p.title : 'Add to a project') + (fixedClient ? ' · ' + fixedClient.name : ': add client'), fields, { client_id: 'new', start: today(), billing: 'One-time', new_kind: p && p.id === GST_PID ? 'GST' : p && p.id === ITR_PID ? 'ITR' : 'Business' },
+    d => {
+      const projectId = pid || d.project_id; if (!projectId) return 'Pick a project';
+      let clientId = cid || d.client_id;
+      if (!cid && clientId === 'new') { if (!d.new_name) return 'Enter the new client\'s name'; clientId = nextClientId(d.new_kind); put('Clients', { id: clientId, kind: d.new_kind, name: d.new_name, mobile: d.new_mobile, filing: d.new_kind === 'GST' ? 'Monthly' : d.new_kind === 'ITR' ? 'Yearly' : '' }); }
+      if (engs().some(e => e.project_id === projectId && e.client_id === clientId)) return 'This client is already in this project';
+      if (d.billing !== 'One-time' && n0(d.fee) && !d.renewal) d.renewal = addMonths(d.start || today(), { Monthly: 1, Quarterly: 3, Yearly: 12 }[d.billing]);
+      const id = newId('E');
+      put('ProjectClients', { id, project_id: projectId, client_id: clientId, start: d.start, billing: d.billing, fee: d.fee, renewal: d.renewal, status: 'Active', notes: d.notes });
+      if (n0(d.charge)) put('Ledger', { id: newId('L'), date: d.start || today(), project_id: projectId, client_id: clientId, type: 'Charge', amount: d.charge, period: '', mode: '', note: d.billing === 'One-time' ? 'Sale' : 'First charge' });
+      if (n0(d.paid)) put('Ledger', { id: newId('L'), date: today(), project_id: projectId, client_id: clientId, type: 'Payment', amount: d.paid, period: '', mode: 'UPI', note: 'Payment received' });
+      push('eng', id);
+    });
+  const sel = ov.querySelector('[name=client_id]');
+  if (sel) { const tog = () => ['note1', 'new_name', 'new_kind', 'new_mobile'].forEach(k => { const box = ov.querySelector(`[data-f="${k}"]`); if (box) box.style.display = sel.value === 'new' ? '' : 'none'; }); sel.onchange = tog; tog(); }
+}
+function openEngEdit(e) {
+  form('Edit · ' + CL(e.client_id).name, [['start', 'Start date', 'date'], ['billing', 'Billing', 'select', BILLING], ['fee', 'Fee per billing (₹)', 'money'], ['renewal', 'Next renewal date', 'date'], ['status', 'Status', 'select', ['Active', 'Paused', 'Ended']], ['notes', 'Notes', 'textarea']], e,
+    d => { put('ProjectClients', Object.assign({ id: e.id }, d)); render(); },
+    () => { put('ProjectClients', { id: e.id, status: 'Removed' }); back(); });
+}
+function openLedgerForm(type, pid, cid, l) {
+  const row = l || { type, date: today(), mode: type === 'Payment' ? 'UPI' : '', amount: type === 'Charge' ? feeFor(cid, pid) : String(Math.max(0, bal(ledger().filter(x => x.client_id === cid && x.project_id === pid))) || '') };
+  const opts = engs().filter(e => e.client_id === (l ? l.client_id : cid)).map(e => [e.project_id, projTitle(e.project_id)]);
+  form(l ? 'Edit entry' : (type === 'Charge' ? 'Add charge' : 'Record payment') + ' · ' + (CL(cid) || {}).name, [['type', 'Type', 'select', ['Charge', 'Payment']], ...(opts.length > 1 || !pid ? [['project_id', 'Project', 'select', opts]] : []), ['date', 'Date', 'date'], ['amount', 'Amount (₹)', 'money'], ['mode', 'Mode', 'select', ['', 'UPI', 'Cash', 'Bank transfer', 'Cheque']], ['period', 'Period (optional, e.g. 2026-11)', 'text'], ['note', 'Note', 'text']], Object.assign({ project_id: pid }, row),
+    d => { if (!n0(d.amount)) return 'Enter the amount'; const projectId = d.project_id || pid; if (!projectId) return 'Pick a project'; put('Ledger', Object.assign({ id: l ? l.id : newId('L'), client_id: l ? l.client_id : cid }, d, { project_id: projectId, note: d.note || (d.type === 'Payment' ? 'Payment received' : 'Charge') })); toast(d.type === 'Payment' ? money(d.amount) + ' received' : money(d.amount) + ' charged'); render(); },
+    l ? () => { put('Ledger', { id: l.id, type: 'Deleted' }); render(); } : null);
+}
+function openPayForClient(cid) {
+  const due = engs().filter(e => e.client_id === cid).sort((a, b) => engBal(b) - engBal(a))[0];
+  openLedgerForm('Payment', due ? due.project_id : '', cid);
+}
 function openClientForm(c) {
-  const row = c || { kind: ST.cliF === 'GST' ? 'GST' : 'ITR', filing: ST.cliF === 'GST' ? 'Monthly' : 'Yearly' };
-  form(c ? 'Edit client' : 'New client', [['kind', 'Type', 'select', ['ITR', 'GST']], ['name', 'Name or trade name', 'text'], ['pan', 'PAN', 'text'], ['gstin', 'GSTIN', 'text'], ['mobile', 'Mobile', 'tel'], ['email', 'Email', 'email'], ['dob', 'Date of birth', 'date'], ['address', 'Address', 'text'], ['filing', 'Filing', 'select', ['Yearly', 'Monthly', 'Quarterly']], ['fees', 'Fees (₹)', 'tel'], ['user_id', 'Portal user ID', 'text'], ['drive', 'Client folder link', 'url'], ['docs_folder', 'Documents folder link', 'url'], ['returns_folder', 'Returns folder link', 'url'], ['notes', 'Notes', 'textarea']], row,
+  const row = c || { kind: ['ITR', 'GST', 'Business'].includes(ST.cliF) ? ST.cliF : 'Business' };
+  form(c ? 'Edit client' : 'New client', [['kind', 'Type', 'select', ['Business', 'ITR', 'GST']], ['name', 'Name or trade name', 'text'], ['mobile', 'Mobile', 'tel'], ['email', 'Email', 'email'], ['address', 'Address', 'text'], ['pan', 'PAN', 'text'], ['gstin', 'GSTIN', 'text'], ['dob', 'Date of birth', 'date'], ['filing', 'GST filing', 'select', ['', 'Monthly', 'Quarterly', 'Yearly']], ['user_id', 'Portal user ID', 'text'], ['drive', 'Client folder link', 'url'], ['docs_folder', 'Documents folder link', 'url'], ['returns_folder', 'Returns folder link', 'url'], ['notes', 'Notes', 'textarea']], row,
     d => { if (!d.name) return 'Enter a name'; if (d.gstin && d.gstin.length !== 15) return 'A GSTIN has 15 characters'; if (d.pan && !/^[A-Z]{5}\d{4}[A-Z]$/i.test(d.pan)) return 'Check the PAN format'; d.pan = d.pan.toUpperCase(); d.gstin = d.gstin.toUpperCase();
       const id = row.id || nextClientId(d.kind); put('Clients', Object.assign({ id }, d)); if (!row.id) push('client', id); else render(); },
     c ? () => { put('Clients', { id: c.id, kind: 'Deleted' }); back(); } : null);
 }
 function openFilingForm(f, cid) {
-  const c = DB.Clients[cid || f.client_id] || {};
-  const row = f || { client_id: cid, filed_on: today(), fees: c.fees || '', fee_status: n0(c.fees) > 0 ? 'Due' : '', period: c.kind === 'ITR' ? 'FY ' + (new Date().getFullYear() - 1) + '-' + String(new Date().getFullYear()).slice(2) : gstPending().find(g => g.c.id === cid)?.period || '' };
-  form(f ? 'Edit filing' : 'Add filing', [['period', c.kind === 'GST' ? 'Period (2026-11 or 2026-Q3)' : 'Year (FY 2025-26)', 'text'], ['filed_on', 'Filed on', 'date'], ['amount', c.kind === 'GST' ? 'Taxable value (₹)' : 'Income declared (₹)', 'tel'], ['tax_paid', 'Tax paid (₹)', 'text'], ['fees', 'Fees charged (₹)', 'tel'], ['fee_status', 'Fee', 'select', [['', 'Not tracked'], ['Due', 'Due'], ['Paid', 'Paid']]], ['paid_on', 'Fee paid on', 'date'], ['docs_issued', 'Documents issued', 'tel'], ['folder', 'Folder link', 'url'], ['docs', 'File links (one per line)', 'textarea'], ['notes', 'Notes', 'textarea']], row,
-    d => { if (!d.period) return 'Enter the period'; if (d.fee_status === 'Paid' && !d.paid_on) d.paid_on = today(); put('Filings', Object.assign({ id: row.id || newId('F'), client_id: row.client_id }, d)); render(); },
+  const c = CL(cid || f.client_id) || {};
+  const pid = c.kind === 'GST' ? GST_PID : ITR_PID, fee = feeFor(c.id, pid);
+  const row = f || { client_id: c.id, filed_on: today(), fees: fee, charge: n0(fee) ? 'yes' : 'no', period: c.kind === 'ITR' ? 'FY ' + (new Date().getFullYear() - 1) + '-' + String(new Date().getFullYear()).slice(2) : (gstPending().find(g => g.c.id === c.id) || {}).period || '' };
+  const flds = [['period', c.kind === 'GST' ? 'Period (2026-11 or 2026-Q3)' : 'Year (FY 2025-26)', 'text'], ['filed_on', 'Filed on', 'date'], ['amount', c.kind === 'GST' ? 'Taxable value (₹)' : 'Income declared (₹)', 'money'], ['tax_paid', 'Tax paid (₹)', 'text'], ['fees', 'Fee (₹)', 'money']];
+  if (!f) flds.push(['charge', 'Fee', 'select', [['yes', 'Add fee to dues'], ['no', 'No fee or already settled']]]);
+  flds.push(['docs_issued', 'Documents issued', 'tel'], ['folder', 'Folder link', 'url'], ['docs', 'File links (one per line)', 'textarea'], ['notes', 'Notes', 'textarea']);
+  form(f ? 'Edit filing' : 'Add filing', flds, row,
+    d => { if (!d.period) return 'Enter the period'; const ch = d.charge; delete d.charge; put('Filings', Object.assign({ id: row.id || newId('F'), client_id: row.client_id }, d));
+      if (!f && ch === 'yes' && n0(d.fees)) put('Ledger', { id: newId('L'), date: d.filed_on || today(), project_id: pid, client_id: row.client_id, type: 'Charge', amount: d.fees, period: d.period, mode: '', note: (c.kind === 'GST' ? 'GST' : 'ITR') + ' return fee' });
+      render(); },
     f ? () => { put('Filings', { id: f.id, client_id: '' }); render(); } : null);
 }
 function openSecretForm(cid) {
-  const c = DB.Clients[cid];
+  const c = CL(cid);
   form('Add or change a login', [['field', 'What', 'select', c.kind === 'GST' ? ['GST password', 'E-way bill password', 'Other'] : ['ITR password', 'AIS/TIS password', 'Aadhaar', 'Other']], ['value', 'Value', 'text']], {},
     d => { if (!d.value) return 'Enter the value'; api('saveSecret', { client_id: cid, field: d.field, value: d.value }).then(() => { toast('Saved'); showSecrets(cid); }, e => toast(e.message)); });
 }
@@ -552,11 +616,11 @@ function openPinForm() {
 }
 
 /* ---------- shell ---------- */
-const TABS = [['home', '⌂', 'Home'], ['tasks', '☑', 'Tasks'], ['projects', '▦', 'Projects'], ['clients', '☺', 'Clients'], ['more', '⋯', 'More']];
+const TABS = [['home', '⌂', 'Home'], ['tasks', '☑', 'Tasks'], ['projects', '▦', 'Projects'], ['clients', '☺', 'Clients'], ['settings', '⚙', 'Settings']];
 function title() {
   const top = ST.stack[ST.stack.length - 1];
-  if (top) return top.v === 'project' ? (DB.Projects[top.id] || {}).title : top.v === 'client' ? (DB.Clients[top.id] || {}).name : 'Settings';
-  return { home: 'ATLAS', tasks: 'Tasks', projects: 'Projects', clients: 'Clients', more: 'More' }[ST.tab];
+  if (top) { if (top.v === 'project') return (P(top.id) || {}).title; if (top.v === 'client') return (CL(top.id) || {}).name; if (top.v === 'eng') { const e = DB.ProjectClients[top.id]; return e ? projTitle(e.project_id) : ''; } }
+  return { home: 'ATLAS', tasks: 'Tasks', projects: 'Projects', clients: 'Clients', settings: 'Settings' }[ST.tab];
 }
 function paintTop() {
   const el = $('.top'); if (!el) return;
@@ -567,13 +631,11 @@ function render() {
   if (!$('main')) $('#app').innerHTML = '<div class="top"></div><main></main><nav class="tabs"></nav>';
   paintTop();
   const top = ST.stack[ST.stack.length - 1];
-  let html = top ? (top.v === 'project' ? vProject(top.id) : top.v === 'client' ? vClient(top.id) : vSettings())
-    : { home: vHome, tasks: vTasks, projects: vProjects, clients: vClients, more: vMore }[ST.tab]();
-  if (ST.newVer) html = `<div class="banner">Version ${esc(ST.newVer)} is ready<button class="mini" data-act="upgrade">Upgrade</button></div>` + html;
-  const m = $('main'); const focused = document.activeElement && document.activeElement.dataset.in;
-  const pos = focused ? document.activeElement.selectionStart : 0;
+  let html = top ? ({ project: vProject, client: vClient, eng: vEng }[top.v] || (() => ''))(top.id) : { home: vHome, tasks: vTasks, projects: vProjects, clients: vClients, settings: vSettings }[ST.tab]();
+  if (ST.newVer) html = `<div class="banner"><span class="grow">Version ${esc(ST.newVer)} is ready</span><button class="mini" data-act="upgrade">Upgrade</button></div>` + html;
+  const m = $('main'), act = document.activeElement, focused = act && act.dataset && act.dataset.in, pos = focused ? act.selectionStart : 0;
   m.innerHTML = html;
-  if (focused) { const el = m.querySelector(`[data-in="${focused}"]`); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  if (focused) { const el = m.querySelector(`[data-in="${focused}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
   $('nav.tabs').innerHTML = TABS.map(([k, i, l]) => `<button class="${ST.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
 }
 function push(v, id) { ST.stack.push({ v, id }); history.pushState({ d: ST.stack.length }, ''); render(); window.scrollTo(0, 0); }
@@ -583,7 +645,7 @@ window.addEventListener('popstate', () => { if (ST.stack.length) back(); });
 let LOGIN_URL = '';
 function renderLogin(msg) {
   $('#app').innerHTML = `<div class="login"><div class="box"><p class="word">ATLAS</p><p>All Tasks, Links, Accounts and Schedules</p>
-    ${CFG.url ? '' : '<div class="f"><label>Apps Script web app URL</label><input id="lu" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(LOGIN_URL) + '"></div>'}
+    ${CFG.url ? '' : `<div class="f"><label>Apps Script web app URL</label><input id="lu" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(LOGIN_URL)}"></div>`}
     <div class="f"><label>PIN</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></div>
     <div class="err" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div>
     <button class="btn pri" style="width:100%" id="lb">Log in</button>
@@ -594,7 +656,7 @@ function renderLogin(msg) {
     if (!pin) return renderLogin('Enter your PIN');
     $('#lb').textContent = 'Logging in…';
     try {
-      const res = await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'login', pin }) }); const j = await res.json();
+      const j = await (await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'login', pin }) })).json();
       if (!j.ok) return renderLogin(j.error || 'Could not log in');
       CFG = { url, token: j.token, sheetUrl: j.sheetUrl || '' }; LS.set('atlas_cfg', CFG);
       DB.since = ''; $('#app').innerHTML = ''; render(); sync(true);
@@ -603,11 +665,11 @@ function renderLogin(msg) {
   $('#lb').onclick = go; $('#lp').onkeydown = e => { if (e.key === 'Enter') go(); };
   if ($('#lc')) $('#lc').onclick = e => { e.preventDefault(); CFG.url = ''; LS.set('atlas_cfg', CFG); renderLogin(); };
 }
-function logout(keepUrl) {
-  if (CFG.token && !keepUrl) api('logout').catch(() => {});
+function logout(keepData) {
+  if (CFG.token && !keepData) api('logout').catch(() => {});
   CFG = { url: CFG.url, token: '', sheetUrl: '' }; LS.set('atlas_cfg', CFG);
-  if (!keepUrl) { DB = { Tasks: {}, Projects: {}, Clients: {}, Filings: {}, since: '' }; saveDB(); QUEUE = []; LS.set('atlas_queue', QUEUE); }
-  ST.stack = []; renderLogin(keepUrl ? 'Your session ended. Log in again.' : '');
+  if (!keepData) { DB = emptyDB(); saveDB(); QUEUE = []; LS.set('atlas_queue', QUEUE); }
+  ST.stack = []; renderLogin(keepData ? 'Your session ended. Log in again.' : '');
 }
 async function upgrade() {
   try { if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
@@ -616,7 +678,7 @@ async function upgrade() {
 }
 async function checkVersion() {
   try { const m = await (await fetch('manifest.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    if (m.version && m.version !== APP_VERSION && m.version.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0) { ST.newVer = m.version; render(); } } catch (e) {}
+    if (m.version && m.version.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0) { ST.newVer = m.version; render(); } } catch (e) {}
 }
 
 /* ---------- events ---------- */
@@ -625,6 +687,7 @@ document.addEventListener('click', e => {
   const a = el.dataset.act, id = el.dataset.id;
   if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
   if (el.tagName === 'SELECT') return;
+  const inner = sel => e.target.closest(sel) && e.target.closest(sel) !== el;
   switch (a) {
     case 'tab': ST.tab = el.dataset.tab; ST.stack = []; render(); window.scrollTo(0, 0); break;
     case 'go': ST.tab = el.dataset.tab; ST.stack = []; if (el.dataset.f) ST.cliF = el.dataset.f; render(); window.scrollTo(0, 0); break;
@@ -635,39 +698,53 @@ document.addEventListener('click', e => {
     case 'star': e.stopPropagation(); toggleStar(id); break;
     case 'snooze': e.stopPropagation(); openSnooze(id); break;
     case 'quickadd': quickAdd($('[data-in="quick"]')); break;
-    case 'paid': e.stopPropagation(); markPaid(id); break;
-    case 'task': if (!e.target.closest('[data-act="tick"],[data-act="star"],[data-act="snooze"]')) openTaskForm(DB.Tasks[id]); break;
-    case 'newtask': openTaskForm(null, el.dataset.group ? { group: el.dataset.group, area: el.dataset.area } : null); break;
+    case 'task': if (!inner('[data-act]')) openTaskForm(DB.Tasks[id]); break;
+    case 'newtask': openTaskForm(null, el.dataset.project ? { project_id: el.dataset.project, area: P(el.dataset.project).area } : null); break;
     case 'tf': ST.taskF = el.dataset.f; render(); break;
-    case 'pf': ST.projF = el.dataset.f; render(); break;
+    case 'area': ST.area = el.dataset.f; ST.projQ = ''; render(); break;
     case 'cf': ST.cliF = el.dataset.f; render(); break;
     case 'project': push('project', id); break;
-    case 'client': if (!e.target.closest('[data-act="filed"],[data-act="paid"],a')) push('client', id); break;
+    case 'client': if (!inner('[data-act],a')) push('client', id); break;
+    case 'eng': if (!inner('[data-act],a')) push('eng', id); break;
     case 'filed': e.stopPropagation(); markFiled(id, el.dataset.p); break;
+    case 'renew': e.stopPropagation(); chargeRenewal(id); break;
+    case 'pay': e.stopPropagation(); openPayForClient(id); break;
+    case 'addpay': { const en = DB.ProjectClients[id]; openLedgerForm('Payment', en.project_id, en.client_id); break; }
+    case 'addcharge': { const en = DB.ProjectClients[id]; openLedgerForm('Charge', en.project_id, en.client_id); break; }
+    case 'ledger': { const l = DB.Ledger[id]; openLedgerForm(l.type, l.project_id, l.client_id, l); break; }
+    case 'addeng': openEngForm(id, null); break;
+    case 'addeng2': openEngForm(null, id); break;
+    case 'editeng': openEngEdit(DB.ProjectClients[id]); break;
     case 'newproject': openProjectForm(null); break;
-    case 'editproject': openProjectForm(DB.Projects[id]); break;
+    case 'editproject': openProjectForm(P(id)); break;
     case 'newclient': openClientForm(null); break;
-    case 'editclient': openClientForm(DB.Clients[id]); break;
+    case 'editclient': openClientForm(CL(id)); break;
     case 'newfiling': openFilingForm(null, id); break;
-    case 'filing': if (!e.target.closest('a')) openFilingForm(DB.Filings[id]); break;
+    case 'filing': if (!inner('a')) openFilingForm(DB.Filings[id]); break;
     case 'secrets': showSecrets(id); break;
     case 'editsecret': openSecretForm(id); break;
     case 'copy': e.stopPropagation(); copy(el.dataset.v); break;
-    case 'settings': push('settings'); break;
     case 'pin': openPinForm(); break;
     case 'upgrade': upgrade(); break;
     case 'logout': if (confirm('Log out of ATLAS on this phone?')) logout(false); break;
   }
 });
 document.addEventListener('change', e => { const el = e.target; if (el.dataset.act === 'pstatus') { put('Projects', { id: el.dataset.id, status: el.value }); toast('Status saved'); } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.enter === 'quickadd') { e.preventDefault(); quickAdd(e.target); } });
-document.addEventListener('input', e => { const k = e.target.dataset.in; if (k) { ST[k] = e.target.value; render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter === 'quickadd') { e.preventDefault(); quickAdd(e.target); } });
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.in; if (!k) return;
+  ST[k] = e.target.value;
+  if (k === 'quick') { const p = $('#qprev'); if (p) p.innerHTML = quickPreview(ST.quick); return; }
+  render();
+});
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
 window.addEventListener('online', () => sync(false));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CFG.token) sync(false); });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 render();
-if (CFG.token) sync(false);
+if (CFG.token) sync(!DB.since);
 checkVersion();
 </script>
 </body>
