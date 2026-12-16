@@ -123,13 +123,87 @@ html[data-theme=dark] .btn.pri,html[data-theme=dark] .mini.org{background:var(--
 .chip.cc.on::before{background:#fff}
 .mic{flex:none;width:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:19px;cursor:pointer}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff;animation:blink .9s infinite}
+/* --- v3.3: inline editing, keyboard, motion, space figures --- */
+.ie{width:100%;border:1px solid transparent;background:transparent;border-radius:9px;padding:6px 8px;outline:none;font:inherit;color:inherit;font-size:15px;resize:none;transition:border-color .2s,background .2s,box-shadow .3s}
+textarea.ie{field-sizing:content;min-height:40px;line-height:1.45}
+.ie:hover{border-color:var(--line)}
+.ie:focus{border-color:var(--orange);background:var(--card);box-shadow:0 0 0 3px var(--orangebg)}
+.ie::placeholder{color:var(--muted);opacity:.8}
+select.ie{appearance:auto;cursor:pointer}
+.ie.h-title{font-size:20px;font-weight:600;padding:2px 6px;margin-left:-6px}
+.ie.saved{box-shadow:0 0 0 3px var(--okbg);border-color:var(--ok)}
+.pill-sel{width:auto;flex:none;font-size:13px;font-weight:600;border-radius:20px;padding:5px 8px;background:var(--orangebg);color:var(--orange2);border-color:transparent}
+.ebox{padding:6px}
+.ebox .kv{padding:4px 8px}
+.kv .ie{padding:5px 8px}
+.phead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px}
+.lchip{display:inline-flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lchip a{padding:8px 4px 8px 12px;font-size:14px;font-weight:500;color:var(--blue)}
+.lchip .x{background:none;border:0;color:var(--muted);font-size:17px;padding:4px 10px;cursor:pointer}
+.lchip .x:hover{color:var(--red)}
+.found{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px}
+details.more{margin:14px 0}
+details.more summary{color:var(--muted);font-size:13px;cursor:pointer;padding:4px}
+.top-ov{align-items:flex-start}
+.top-ov .sheet{border-radius:0 0 18px 18px;padding-top:calc(env(safe-area-inset-top) + 14px);max-height:85vh}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.row:focus-visible,.co .c:focus-visible{outline-offset:-2px;border-radius:10px}
+.ie:focus-visible{outline:none}
+.kbd{display:inline-block;min-width:20px;text-align:center;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 5px;font-size:12px;background:var(--card);color:var(--text);margin-right:4px}
+.space{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 10px}
+.orbit{color:var(--muted)}
+.orbit .moon{transform-origin:60px 60px;animation:spin 9s linear infinite}
+.orbit .tw circle{fill:#F5B400;animation:tw 2.6s ease-in-out infinite}
+.orbit .tw circle:nth-child(2){animation-delay:.7s}.orbit .tw circle:nth-child(3){animation-delay:1.3s}.orbit .tw circle:nth-child(4){animation-delay:1.9s}
+.orbit .planet{animation:float 5s ease-in-out infinite;transform-origin:60px 60px}
+.login .orbit{display:block;margin:-6px auto 6px}
+.burst{position:fixed;left:50%;top:45%;width:0;height:0;z-index:40;pointer-events:none}
+.burst i{position:absolute;left:0;top:0;font-style:normal;font-size:18px;color:#F5B400;animation:fly .8s cubic-bezier(.15,.8,.3,1) forwards}
+.burst i:nth-child(odd){color:var(--orange)}
+.burst b{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;background:var(--ok);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;animation:popc .8s ease forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes float{50%{transform:translateY(-3px)}}
+@keyframes fly{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg);opacity:0}}
+@keyframes popc{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.1);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+main.enter-fwd{animation:inR .3s cubic-bezier(.2,.8,.2,1)}
+main.enter-back{animation:inL .3s cubic-bezier(.2,.8,.2,1)}
+main.enter-tab{animation:fadeUp .32s ease}
+.rise{animation:rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*30ms)}
+.ov{animation:fadeIn .2s ease}
+.ov .sheet{animation:sheetUp .34s cubic-bezier(.2,.9,.25,1)}
+.ov.top-ov .sheet{animation:sheetDown .3s cubic-bezier(.2,.9,.25,1)}
+.toast{animation:toastIn .35s cubic-bezier(.2,.9,.3,1.25)}
+.btn,.mini,.chip,.co .c,.fab,.ic,.lchip{transition:transform .14s ease,background .2s,box-shadow .2s,border-color .2s}
+.btn:active,.mini:active,.chip:active,.co .c:active,.fab:active,.ic:active{transform:scale(.95)}
+.row{transition:background .15s}
+.row:active{background:var(--greybg)}
+.co .c:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.fab{animation:fabIn .45s cubic-bezier(.2,.9,.3,1.3) both}
+nav.tabs button.on span{animation:pop .4s cubic-bezier(.2,.9,.3,1.5)}
+.stats div{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.stats div:nth-child(2){animation-delay:.05s}.stats div:nth-child(3){animation-delay:.1s}.stats div:nth-child(4){animation-delay:.15s}
+.ic.star.on{animation:pop .4s}
+}
+@keyframes inR{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes sheetUp{from{transform:translateY(60%);opacity:.4}}
+@keyframes sheetDown{from{transform:translateY(-40%);opacity:.4}}
+@keyframes toastIn{from{transform:translate(-50%,24px);opacity:0}}
+@keyframes fabIn{from{transform:scale(.4);opacity:0}}
+@keyframes pop{40%{transform:scale(1.3)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const TABLES = ['Tasks', 'Projects', 'Clients', 'Filings', 'ProjectClients', 'Ledger'];
 const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
              set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -184,6 +258,37 @@ const saveDB = () => LS.set('atlas_db_v3', DB);
 const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const waLink = (m, text) => { const n = String(m || '').replace(/\D/g, '').slice(-10); return n.length === 10 ? 'https://wa.me/91' + n + (text ? '?text=' + encodeURIComponent(text) : '') : ''; };
 const ytId = u => { const m = /(?:youtu\.be\/|v=|shorts\/|embed\/)([A-Za-z0-9_-]{11})/.exec(u || ''); return m ? m[1] : ''; };
+
+const orbitSVG = (sz = 110) => `<svg class="orbit" width="${sz}" height="${sz}" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="pg" cx="35%" cy="32%"><stop offset="0" stop-color="#F7A86E"/><stop offset="1" stop-color="#B9561F"/></radialGradient></defs><g class="tw"><circle cx="16" cy="22" r="1.8"/><circle cx="104" cy="14" r="1.4"/><circle cx="100" cy="100" r="1.7"/><circle cx="12" cy="92" r="1.3"/></g><circle cx="60" cy="60" r="44" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 5"/><g class="planet"><circle cx="60" cy="60" r="22" fill="url(#pg)"/><path d="M41 66c9 5 29 5 38-7" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="60" rx="34" ry="8" fill="none" stroke="#F5B400" stroke-opacity=".7" stroke-width="2" transform="rotate(-16 60 60)"/></g><g class="moon"><circle cx="104" cy="60" r="5" fill="#E8E3DD" stroke="#B5AEA7"/></g></svg>`;
+const spaceEmpty = txt => `<div class="space">${orbitSVG(96)}<div class="sub">${esc(txt)}</div></div>`;
+function burst() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = document.createElement('div'); b.className = 'burst';
+  b.innerHTML = '<b>✓</b>' + Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, r = 70 + Math.random() * 40; return `<i style="--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px">✦</i>`; }).join('');
+  document.body.appendChild(b); setTimeout(() => b.remove(), 900);
+}
+/* inline editing: a field saves itself when you leave it */
+function ie(sheet, id, field, val, o) {
+  o = o || {};
+  const a = `class="ie ${o.cls || ''}" data-sheet="${sheet}" data-id="${esc(id)}" data-field="${field}"${o.fmt ? ` data-fmt="${o.fmt}"` : ''}${o.rerender ? ' data-rerender="1"' : ''} aria-label="${esc(o.label || field)}"`;
+  if (o.type === 'area') return `<textarea ${a} rows="1" placeholder="${esc(o.ph || 'Tap to write…')}">${esc(val)}</textarea>`;
+  if (o.type === 'select') return `<select ${a}>${o.options.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}" ${String(v) === String(val == null ? '' : val) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+  return `<input ${a} type="${o.type === 'money' ? 'text' : (o.type || 'text')}"${o.type === 'money' || o.type === 'tel' ? ' inputmode="numeric"' : ''} value="${esc(val)}" placeholder="${esc(o.ph || 'Add')}" autocomplete="off">`;
+}
+const ikv = (label, html, copyVal) => `<div class="kv"><span>${label}</span><div style="flex:1;min-width:0">${html}</div>${copyVal ? `<button class="mini" data-act="copy" data-v="${esc(copyVal)}">Copy</button>` : ''}</div>`;
+const foundLinks = t => { const u = (String(t || '').match(/https?:\/\/[^\s<]+/g) || []).slice(0, 8); return u.length ? `<div class="found">${u.map(x => `<a class="mini" href="${esc(x)}" target="_blank" rel="noopener">↗ ${esc(x.replace(/^https?:\/\/(www\.)?/, '').slice(0, 26))}</a>`).join('')}</div>` : ''; };
+function commitIE(el) {
+  let v = el.value.trim(); const f = el.dataset.field, sheet = el.dataset.sheet, id = el.dataset.id, fmt = el.dataset.fmt, rec = (DB[sheet] || {})[id]; if (!rec) return false;
+  if (fmt === 'money') v = v.replace(/[₹,\s]/g, '');
+  if (fmt === 'upper') v = v.toUpperCase();
+  if (f === 'where') { const [k, val] = v.split(':'), proj = k === 'p' ? P(val) : null; if ((proj ? proj.id : '') === (rec.project_id || '') && (proj ? proj.area : val) === rec.area) return false; put(sheet, { id, project_id: proj ? proj.id : '', area: proj ? proj.area : val }); return true; }
+  if (v === (rec[f] || '')) return false;
+  if ((f === 'title' || f === 'name') && !v) { el.value = rec[f] || ''; toast('Name cannot be empty'); return false; }
+  const row = { id, [f]: v };
+  if (sheet === 'Projects' && f === 'status' && v === 'Uploaded' && !rec.date) row.date = today();
+  if (sheet === 'ProjectClients' && f === 'fee') { row.billing = n0(v) ? 'Yearly' : 'One-time'; if (n0(v) && !rec.renewal) row.renewal = addMonths(rec.start || today(), 12); }
+  put(sheet, row); el.classList.add('saved'); setTimeout(() => el.classList.remove('saved'), 900); return true;
+}
 
 /* ---------- data ---------- */
 const rows = name => Object.values(DB[name] || {}).filter(r => r.status !== 'Deleted' && r.status !== 'Removed' && r.kind !== 'Deleted' && r.type !== 'Deleted' && !(name === 'Filings' && !r.client_id));
@@ -292,7 +397,7 @@ function openAutoTask(t) {
   const ov = document.createElement('div'); ov.className = 'ov';
   const paint = () => {
     const fresh = autoTasks().find(x => x.id === t.id), list = fresh ? fresh.clients : [];
-    ov.innerHTML = `<div class="sheet"><h3>${esc(t.title)}</h3><p class="sub" style="margin-top:-8px">Due ${fmtFull(t.realDue)}. Tick each client as you file.</p><div class="card">${list.map(c => `<div class="row"><div class="init p-violet">${esc(initials(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${esc(c.gstin || c.pan || '')}</small></div><button class="mini org" data-file="${esc(c.id)}">Filed</button></div>`).join('') || '<div class="empty">All done for this period</div>'}</div><div class="btns"><button class="btn" data-x="close">Close</button></div></div>`;
+    ov.innerHTML = `<div class="sheet"><h3>${esc(t.title)}</h3><p class="sub" style="margin-top:-8px">Due ${fmtFull(t.realDue)}. Tick each client as you file.</p><div class="card">${list.map(c => `<div class="row"><div class="init p-violet">${esc(initials(c.name))}</div><div class="t"><b>${esc(c.name)}</b><small>${esc(c.gstin || c.pan || '')}</small></div><button class="mini org" data-file="${esc(c.id)}">Filed</button></div>`).join('') || spaceEmpty('All done for this period')}</div><div class="btns"><button class="btn" data-x="close">Close</button></div></div>`;
   };
   paint(); document.body.appendChild(ov);
   ov.addEventListener('click', e => { if (e.target === ov || e.target.dataset.x === 'close') return ov.remove(); const f = e.target.dataset.file; if (f) fileReturn(t.kind, f, t.period, paint); });
@@ -313,6 +418,7 @@ function toggleTask(id) {
   if (t.status === 'Done') put('Tasks', { id, status: 'Open', done_on: '' });
   else if (t.repeat) { put('Tasks', { id, due: nextDue(t.repeat, t.due), done_on: today(), status: 'Open', star: '' }); toast('Done. Next: ' + fmtD(DB.Tasks[id].due), () => { put('Tasks', before); render(); }); }
   else { put('Tasks', { id, status: 'Done', done_on: today(), star: '' }); toast('Task done', () => { put('Tasks', before); render(); }); }
+
   render();
 }
 function dueInfo(t) {
@@ -333,13 +439,20 @@ const starredCount = () => rows('Tasks').filter(t => t.status === 'Open' && t.st
 function toggleStar(id) { const t = DB.Tasks[id]; if (!t) return; if (t.star !== '1' && starredCount() >= 5) { toast('Keep starred tasks to 5. Unstar one first.'); return; } put('Tasks', { id, star: t.star === '1' ? '' : '1' }); render(); }
 function openTaskCard(id) {
   const t = DB.Tasks[id]; if (!t) return; const open = t.status !== 'Done';
-  const ov = document.createElement('div'); ov.className = 'ov';
-  ov.innerHTML = `<div class="sheet"><h3>${esc(t.title)}</h3><div class="sub" style="margin-top:-8px">${[dueInfo(t), esc(where(t)), t.repeat ? '↻ ' + repeatLabel(t.repeat) : ''].filter(Boolean).join(' · ')}</div>${t.notes ? `<div class="box pre sel" style="margin-top:12px">${linkify(t.notes)}</div>` : ''}
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.dataset.task = id;
+  const reps = REPEATS.slice(); if (t.repeat && !reps.some(r => r[0] === t.repeat)) reps.push([t.repeat, repeatLabel(t.repeat)]);
+  const wh = t.project_id && P(t.project_id) && !TASKS_ONLY.includes(t.area) ? 'p:' + t.project_id : 'c:' + (t.area || 'Personal');
+  ov.innerHTML = `<div class="sheet">${ie('Tasks', id, 'title', t.title, { cls: 'h-title', label: 'Task' })}
+    <div class="box ebox" style="margin-top:8px">${ikv('Due', ie('Tasks', id, 'due', t.due, { type: 'date' }))}${ikv('For', ie('Tasks', id, 'where', wh, { type: 'select', options: whereOptions() }))}${ikv('Repeat', ie('Tasks', id, 'repeat', t.repeat, { type: 'select', options: reps }))}${ie('Tasks', id, 'notes', t.notes, { type: 'area', ph: 'Notes…' })}${foundLinks(t.notes)}</div>
     <div class="btns"><button class="btn ${open ? 'pri' : ''}" data-x="done">${open ? '✓ Mark done' : 'Mark not done'}</button></div>
-    <div class="btns" style="margin-top:0"><button class="btn" data-x="edit">Edit</button>${open ? '<button class="btn" data-x="snooze">Snooze</button>' : ''}</div></div>`;
+    <div class="btns" style="margin-top:0">${open ? '<button class="btn" data-x="snooze">⏰ Snooze</button>' : ''}<button class="btn" data-x="star">${t.star === '1' ? '★ Unstar' : '☆ Star'}</button><button class="btn dan" data-x="del">Delete</button></div>
+    <div class="sub" style="text-align:center">Changes save on their own${matchMedia('(hover:hover)').matches ? ' · <span class="kbd">D</span>done <span class="kbd">S</span>snooze <span class="kbd">Esc</span>close' : ''}</div></div>`;
   document.body.appendChild(ov);
-  ov.addEventListener('click', e => { const x = e.target.dataset.x; if (e.target === ov) return ov.remove(); if (!x) return; ov.remove();
-    if (x === 'done') toggleTask(id); else if (x === 'edit') openTaskForm(DB.Tasks[id]); else if (x === 'snooze') openSnooze(id); });
+  ov.addEventListener('click', e => { const x = e.target.dataset.x; if (e.target === ov) { ov.remove(); render(); return; } if (!x) return;
+    const a = document.activeElement; if (a && a.classList.contains('ie')) commitIE(a);
+    ov.remove();
+    if (x === 'done') { if (open) burst(); toggleTask(id); } else if (x === 'snooze') openSnooze(id); else if (x === 'star') toggleStar(id);
+    else if (x === 'del') { const before = Object.assign({}, DB.Tasks[id]); put('Tasks', { id, status: 'Deleted' }); toast('Task deleted', () => { put('Tasks', before); render(); }); render(); } });
 }
 function openSnooze(id) {
   const t = DB.Tasks[id]; if (!t) return;
@@ -426,7 +539,7 @@ function vHome() {
   const starred = rows('Tasks').filter(t => t.status === 'Open' && t.star === '1');
   const auto = autoTasks().filter(t => daysTo(t.due) <= 3), h = new Date().getHours();
   s += `<div class="sub" style="margin:2px 2px 4px">${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</div>`;
-  s += `<div class="sec"><h2>Starred · ${starred.length}</h2><button class="lnk" data-act="tab" data-tab="tasks">All tasks</button></div><div class="card">${starred.map(taskRow).join('') || '<div class="empty">Star up to 5 tasks in Tasks to see them here</div>'}</div>`;
+  s += `<div class="sec"><h2>Starred · ${starred.length}</h2><button class="lnk" data-act="tab" data-tab="tasks">All tasks</button></div><div class="card">${starred.map(taskRow).join('') || spaceEmpty('Star up to 5 tasks to see them here')}</div>`;
   if (auto.length) s += `<div class="sec"><h2>Returns due soon</h2></div><div class="card">${auto.map(taskRow).join('')}</div>`;
   s += `<div class="sec"><h2>Companies</h2></div><div class="co">${COS.map(([k, l, c]) => `<div class="c" style="--cc:${c}" data-act="co" data-f="${esc(k)}"><b>${esc(l)}</b><small>${esc(coSummary(k))}</small></div>`).join('')}</div>`;
   return s;
@@ -453,7 +566,7 @@ function vTasks() {
     list = list.filter(t => t.star !== '1').sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
     [['Overdue', t => daysTo(t.due) !== null && daysTo(t.due) < 0], ['Today', t => daysTo(t.due) === 0], ['This week', t => daysTo(t.due) > 0 && daysTo(t.due) <= 7], ['Later', t => daysTo(t.due) > 7], ['No date', t => daysTo(t.due) === null]]
       .forEach(([name, fn]) => { const g = list.filter(fn); if (g.length) s += `<div class="sec"><h2>${name} · ${g.length}</h2></div><div class="card">${g.map(taskRow).join('')}</div>`; });
-    if (!list.length && !st.length) s += '<div class="empty">No open tasks</div>';
+    if (!list.length && !st.length) s += spaceEmpty('All clear. Nothing open.');
   } else {
     list.sort((a, b) => (b.done_on || b.due || '').localeCompare(a.done_on || a.due || ''));
     s += `<div class="card">${list.slice(0, 150).map(taskRow).join('') || '<div class="empty">Nothing here</div>'}</div>`;
@@ -487,7 +600,7 @@ function vVideos() {
   const F = ST.vidF, all = projects("LET'S WEAVE"), up = p => vStatus(p) === 'Uploaded';
   const list = all.filter(p => F === 'Uploaded' ? up(p) : !up(p)).sort((a, b) => F === 'Uploaded' ? (b.date || '').localeCompare(a.date || '') : (vStatus(a) === 'In progress' ? 0 : 1) - (vStatus(b) === 'In progress' ? 0 : 1));
   return `<div class="chips">${[['Pending', 'Planned & in progress', all.filter(p => !up(p)).length], ['Uploaded', 'Uploaded', all.filter(up).length]].map(([f, l, n]) => `<span class="chip ${F === f ? 'on' : ''}" data-act="vf" data-f="${f}">${l} · ${n}</span>`).join('')}</div>
-  <div class="card">${list.map(p => `<div class="row" data-act="video" data-id="${esc(p.id)}">${thumb(p)}<div class="t"><b>${esc(p.title)}</b><small>${vStatus(p) === 'Uploaded' && p.date ? 'Uploaded ' + fmtFull(p.date) : esc(p.summary || vStatus(p))}</small></div>${vPill(vStatus(p))}</div>`).join('') || '<div class="empty">No videos here</div>'}</div><button class="fab" data-act="newvideo">+ Video</button>`;
+  <div class="card">${list.map(p => `<div class="row" data-act="video" data-id="${esc(p.id)}">${thumb(p)}<div class="t"><b>${esc(p.title)}</b><small>${vStatus(p) === 'Uploaded' && p.date ? 'Uploaded ' + fmtFull(p.date) : esc(p.summary || vStatus(p))}</small></div>${vPill(vStatus(p))}</div>`).join('') || spaceEmpty('No videos here yet')}</div><button class="fab" data-act="newvideo">+ Video</button>`;
 }
 function doneToggle(key, done) {
   if (!done.length) return '';
@@ -496,7 +609,7 @@ function doneToggle(key, done) {
 }
 function vTasksOnly(k) {
   const all = rows('Tasks').filter(t => t.area === k), open = all.filter(t => t.status !== 'Done').sort((a, b) => (b.star === '1') - (a.star === '1') || (a.due || '9').localeCompare(b.due || '9'));
-  return `<div class="card">${open.map(taskRow).join('') || '<div class="empty">No open tasks</div>'}</div>` + doneToggle('co:' + k, all.filter(t => t.status === 'Done')) + `<button class="fab" data-act="newtask" data-co="${esc(k)}">+ Task</button>`;
+  return (open.length ? `<div class="card">${open.map(taskRow).join('')}</div>` : spaceEmpty('All clear here')) + doneToggle('co:' + k, all.filter(t => t.status === 'Done')) + `<button class="fab" data-act="newtask" data-co="${esc(k)}">+ Task</button>`;
 }
 function vSimple(k) {
   if (TASKS_ONLY.includes(k)) return vTasksOnly(k);
@@ -507,17 +620,20 @@ function vSimple(k) {
 }
 
 /* ---------- project pages ---------- */
-const projHeader = p => `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${logoTile(p, true)}<div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:600">${esc(p.title)}</div><div class="sub">${esc(coName(p.area))}${p.type ? ' · ' + esc(p.type) : ''}</div></div></div>`;
+const STAT = { Weave: ['Live', 'In progress', 'Planning', 'Paused', 'Someday', 'Done'], other: ['Open', 'On hold', 'Done'] };
+const projHeader = (p, statuses) => `<div class="phead">${logoTile(p, true)}<div style="flex:1;min-width:0">${ie('Projects', p.id, 'title', p.title, { cls: 'h-title', label: 'Name' })}<div class="sub" style="padding-left:2px">${esc(coName(p.area))}${p.type ? ' · ' + esc(p.type) : ''}</div></div>${statuses ? ie('Projects', p.id, 'status', p.status || statuses[0], { type: 'select', options: statuses, cls: 'pill-sel', label: 'Status' }) : ''}</div>`;
 function tasksBlock(p) {
   const ts = rows('Tasks').filter(t => t.project_id === p.id), open = ts.filter(t => t.status !== 'Done').sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
   return `<div class="sec"><h2>Tasks · ${open.length} open</h2><button class="lnk" data-act="newtask" data-project="${esc(p.id)}">+ Task</button></div><div class="card">${open.map(taskRow).join('') || '<div class="empty">No open tasks</div>'}</div>` + doneToggle(p.id, ts.filter(t => t.status === 'Done'));
 }
+function linksBlock(p) {
+  const lk = links(p.links);
+  return `<div class="sec"><h2>Links</h2><button class="lnk" data-act="addlink" data-id="${esc(p.id)}">+ Link</button></div><div class="lrow">${lk.map((l, i) => `<span class="lchip"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a><button class="x" data-act="rmlink" data-id="${esc(p.id)}" data-i="${i}" aria-label="Remove ${esc(l.label)}">×</button></span>`).join('') || '<span class="sub" style="padding:4px">No links yet. Tap + Link.</span>'}</div>`;
+}
 function infoBlock(p) {
-  let s = ''; const lk = links(p.links);
-  if (p.summary) s += `<div class="box pre sel" style="margin:10px 0">${linkify(p.summary)}</div>`;
-  if (lk.length) s += `<div class="btns">${lk.map(l => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>`;
-  if (p.notes) s += `<details class="box sel" style="margin:10px 0"><summary>Notes, IDs and passwords</summary><div class="pre" style="margin-top:10px">${linkify(p.notes)}</div></details>`;
-  return s;
+  return linksBlock(p) + `<div class="sec"><h2>About</h2></div><div class="box ebox">${ie('Projects', p.id, 'summary', p.summary, { type: 'area', ph: 'Short description…' })}</div>`
+    + `<div class="sec"><h2>Notes, IDs and passwords</h2></div><div class="box ebox">${ie('Projects', p.id, 'notes', p.notes, { type: 'area', ph: 'Write notes, IDs, passwords…' })}${foundLinks(p.notes)}</div>`
+    + `<details class="more"><summary>More options</summary><div class="box ebox" style="margin-top:8px">${ikv('Logo file', ie('Projects', p.id, 'logo', p.logo, { ph: 'e.g. logo-pace.png' }))}<div class="btns"><button class="btn dan" data-act="delproject" data-id="${esc(p.id)}">Delete ${p.area === 'Weave' ? 'software' : 'project'}</button></div></div></details>`;
 }
 function vProject(id) {
   const p = P(id); if (!p) return '<div class="empty">Not found</div>';
@@ -525,36 +641,34 @@ function vProject(id) {
   if (id === ITR) return vItr(p);
   if (p.area === 'Weave') return vSoftware(p);
   if (p.area === 'Vaada') return vVaadaOther(p);
-  return projHeader(p) + tasksBlock(p) + infoBlock(p) + `<div class="btns"><button class="btn" data-act="editproject" data-id="${esc(id)}">Edit</button></div>`;
+  return projHeader(p, STAT.other) + tasksBlock(p) + infoBlock(p);
 }
 function vSoftware(p) {
   const es = engsOf(p.id).map(e => Object.assign({ e }, saleSummary(e))).sort((a, b) => b.due - a.due || (b.e.start || '').localeCompare(a.e.start || ''));
   const tot = es.reduce((a, x) => ({ sold: a.sold + x.sold, got: a.got + x.got }), { sold: 0, got: 0 });
-  let s = projHeader(p) + `<div class="stats"><div><b>${es.length}</b><small>Sold</small></div><div><b>${money(tot.sold) || '₹0'}</b><small>Sales</small></div><div><b>${money(tot.got) || '₹0'}</b><small>Received</small></div><div><b style="color:var(--red)">${money(Math.max(0, tot.sold - tot.got)) || '₹0'}</b><small>Due</small></div></div>`;
+  let s = projHeader(p, STAT.Weave) + `<div class="stats"><div><b>${es.length}</b><small>Sold</small></div><div><b>${money(tot.sold) || '₹0'}</b><small>Sales</small></div><div><b>${money(tot.got) || '₹0'}</b><small>Received</small></div><div><b style="color:var(--red)">${money(Math.max(0, tot.sold - tot.got)) || '₹0'}</b><small>Due</small></div></div>`;
   s += `<div class="btns" style="margin-top:4px"><button class="btn pri" data-act="newsale" data-id="${esc(p.id)}">+ Sale</button><button class="btn" data-act="newtask" data-project="${esc(p.id)}">+ Task</button></div>`;
   s += `<div class="sec"><h2>Sold to · ${es.length}</h2></div><div class="card">${es.map(x => `<div class="row" data-act="sale" data-id="${esc(x.e.id)}">${cInit(CL(x.e.client_id))}<div class="t"><b>${esc(CL(x.e.client_id).name)}</b><small>${[x.sold ? 'Sold ' + money(x.sold) : '', x.e.start ? fmtD(x.e.start) : '', n0(x.e.fee) ? money(x.e.fee) + '/yr' : ''].filter(Boolean).join(' · ')}</small></div>${x.due > 0 ? `<span class="pill p-red">${money(x.due)} due</span>` : x.sold ? '<span class="pill p-ok">Paid</span>' : ''}</div>`).join('') || '<div class="empty">Not sold yet. Tap + Sale.</div>'}</div>`;
   const ls = leadsOf(p.id);
   s += `<div class="sec"><h2>Leads · ${ls.length}</h2><button class="lnk" data-act="newlead" data-id="${esc(p.id)}">+ Lead</button></div><div class="card">${ls.map(e => { const c = CL(e.client_id); return `<div class="row" data-act="sale" data-id="${esc(e.id)}">${cInit(c)}<div class="t"><b>${esc(c.name)}</b><small>${e.start ? 'Follow up ' + dueInfo({ due: e.start, status: 'Open' }) : 'No follow-up date'}${e.notes ? ' · ' + esc(e.notes.split('\n')[0]) : ''}</small></div></div>`; }).join('') || '<div class="empty">No leads. Add people who asked about it.</div>'}</div>`;
-  return s + tasksBlock(p) + infoBlock(p) + `<div class="btns"><button class="btn" data-act="editproject" data-id="${esc(p.id)}">Edit software</button></div>`;
+  return s + tasksBlock(p) + infoBlock(p);
 }
 function vSale(id) {
   const e = DB.ProjectClients[id]; if (!e || !CL(e.client_id) || !P(e.project_id)) return '<div class="empty">Not found</div>';
   const c = CL(e.client_id), p = P(e.project_id), x = saleSummary(e), L = engLedger(e).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  if (e.status === 'Lead') return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${logoTile(p, true)}<div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">Lead for ${esc(p.title)}</div></div><span class="pill p-amber">Lead</span></div>
-    <div class="card">${e.start ? `<div class="kv"><span>Follow up</span><b>${dueInfo({ due: e.start, status: 'Open' })}</b></div>` : ''}${c.mobile ? `<div class="kv"><span>Mobile</span><b class="sel">${esc(c.mobile)}</b></div>` : ''}</div>
-    ${c.mobile ? `<div class="btns"><a class="btn" href="tel:${esc(c.mobile)}">Call</a>${waLink(c.mobile) ? `<a class="btn" href="${waLink(c.mobile)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : ''}
-    ${e.notes ? `<div class="box pre sel" style="margin:10px 0">${linkify(e.notes)}</div>` : ''}
-    <div class="btns"><button class="btn pri" data-act="convert" data-id="${esc(e.id)}">Sold · make it a sale</button></div>
-    <div class="btns"><button class="btn" data-act="editlead" data-id="${esc(e.id)}">Edit or follow-up date</button><button class="btn dan" data-act="lost" data-id="${esc(e.id)}">Not interested</button></div>`;
-  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${logoTile(p, true)}<div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(p.title)}${e.start ? ' · sold ' + fmtFull(e.start) : ''}</div></div></div>`;
+  const head = sub => `<div class="phead">${logoTile(p, true)}<div style="flex:1;min-width:0">${ie('Clients', c.id, 'name', c.name, { cls: 'h-title', label: 'Client name' })}<div class="sub" style="padding-left:2px">${sub}</div></div>${e.status === 'Lead' ? '<span class="pill p-amber">Lead</span>' : ''}</div>`;
+  const contact = c.mobile ? `<div class="btns"><a class="btn" href="tel:${esc(c.mobile)}">📞 Call</a>${waLink(c.mobile) ? `<a class="btn" href="${waLink(c.mobile)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>` : '';
+  if (e.status === 'Lead') return head('Lead for ' + esc(p.title))
+    + `<div class="box ebox">${ikv('Follow up on', ie('ProjectClients', e.id, 'start', e.start, { type: 'date' }))}${ikv('Mobile', ie('Clients', c.id, 'mobile', c.mobile, { type: 'tel', ph: 'Add mobile' }))}${ie('ProjectClients', e.id, 'notes', e.notes, { type: 'area', ph: 'What they need, price quoted…' })}</div>`
+    + contact + `<div class="btns"><button class="btn pri" data-act="convert" data-id="${esc(e.id)}">Sold · make it a sale</button><button class="btn dan" data-act="lost" data-id="${esc(e.id)}">Not interested</button></div>`;
+  let s = head(esc(p.title));
   s += `<div class="stats"><div><b>${money(x.sold) || '₹0'}</b><small>Sold for</small></div><div><b style="color:var(--ok)">${money(x.got) || '₹0'}</b><small>Received</small></div><div><b style="color:var(--red)">${money(Math.max(0, x.due)) || '₹0'}</b><small>Due</small></div></div>`;
-  if (x.due > 0 && waLink(c.mobile)) s += `<div class="btns" style="margin:0"><a class="btn" href="${waLink(c.mobile, reminderText(c, x.due))}" target="_blank" rel="noopener">Remind on WhatsApp</a></div>`;
-  if (n0(e.fee)) s += `<div class="banner" style="margin-top:10px"><span class="grow">Renewal ${money(e.fee)} a year${e.renewal ? ' · next ' + fmtFull(e.renewal) : ''}</span>${e.renewal && daysTo(e.renewal) <= 30 ? `<button class="mini org" data-act="renew" data-id="${esc(e.id)}">Charge renewal</button>` : ''}</div>`;
-  s += `<div class="btns"><button class="btn pri" data-act="pay" data-id="${esc(e.id)}">+ Payment received</button></div>`;
-  if (e.notes) s += `<div class="sec"><h2>Links, IDs and notes</h2></div><div class="box pre sel">${linkify(e.notes)}</div>`;
+  s += `<div class="btns"><button class="btn pri" data-act="pay" data-id="${esc(e.id)}">+ Payment received</button>${x.due > 0 && waLink(c.mobile) ? `<a class="btn" href="${waLink(c.mobile, reminderText(c, x.due))}" target="_blank" rel="noopener">Remind</a>` : ''}</div>`;
+  if (n0(e.fee) && e.renewal && daysTo(e.renewal) <= 30) s += `<div class="banner"><span class="grow">Renewal ${money(e.fee)} due ${fmtFull(e.renewal)}</span><button class="mini org" data-act="renew" data-id="${esc(e.id)}">Charge renewal</button></div>`;
+  s += `<div class="box ebox">${ikv('Mobile', ie('Clients', c.id, 'mobile', c.mobile, { type: 'tel', ph: 'Add mobile' }))}${ikv('Sale date', ie('ProjectClients', e.id, 'start', e.start, { type: 'date' }))}${ikv('Renewal ₹/yr', ie('ProjectClients', e.id, 'fee', e.fee, { type: 'money', fmt: 'money', ph: 'None', rerender: 1 }))}${n0(e.fee) ? ikv('Next renewal', ie('ProjectClients', e.id, 'renewal', e.renewal, { type: 'date' })) : ''}</div>`;
+  s += `<div class="sec"><h2>Links, IDs and notes</h2></div><div class="box ebox">${ie('ProjectClients', e.id, 'notes', e.notes, { type: 'area', ph: 'Webpage, sheet link, admin ID and password, secret key…' })}${foundLinks(e.notes)}</div>`;
   s += `<div class="sec"><h2>History</h2></div><div class="card">${L.map(ledgerRow).join('') || '<div class="empty">Nothing recorded</div>'}</div>`;
-  s += `<div class="btns">${c.mobile ? `<a class="btn" href="tel:${esc(c.mobile)}">Call</a>` : ''}<button class="btn" data-act="editsale" data-id="${esc(e.id)}">Edit</button></div>`;
-  return s;
+  return s + contact + `<details class="more"><summary>More options</summary><div class="btns"><button class="btn dan" data-act="rmsale" data-id="${esc(e.id)}">Remove this sale</button></div></details>`;
 }
 function vGst(p) {
   const gs = gstClients().map(gstState), fees = gs.map(x => ({ c: x.c, due: bal(ledger().filter(l => l.client_id === x.c.id && l.project_id === GST)) })).filter(x => x.due > 0);
@@ -577,26 +691,32 @@ function vItr(p) {
 }
 function vVaadaOther(p) {
   const es = engsOf(p.id);
-  let s = projHeader(p) + `<div class="btns" style="margin-top:4px"><button class="btn pri" data-act="newclient" data-id="${esc(p.id)}">+ Client</button><button class="btn" data-act="newtask" data-project="${esc(p.id)}">+ Task</button></div>`;
+  let s = projHeader(p, STAT.other) + `<div class="btns" style="margin-top:4px"><button class="btn pri" data-act="newclient" data-id="${esc(p.id)}">+ Client</button><button class="btn" data-act="newtask" data-project="${esc(p.id)}">+ Task</button></div>`;
   s += `<div class="sec"><h2>Clients · ${es.length}</h2></div><div class="card">${es.map(e => { const c = CL(e.client_id), due = bal(engLedger(e)); return `<div class="row" data-act="client" data-id="${esc(c.id)}">${cInit(c)}<div class="t"><b>${esc(c.name)}</b><small>${esc(e.notes ? e.notes.split('\n')[0] : c.mobile || '')}</small></div>${due > 0 ? `<span class="pill p-red">${money(due)}</span>` : ''}</div>`; }).join('') || '<div class="empty">No clients yet</div>'}</div>`;
-  return s + tasksBlock(p) + infoBlock(p) + `<div class="btns"><button class="btn" data-act="editproject" data-id="${esc(p.id)}">Edit</button></div>`;
+  return s + tasksBlock(p) + infoBlock(p);
 }
 function vClient(id) {
   const c = CL(id); if (!c) return '<div class="empty">Not found</div>';
   const es = engs().filter(e => e.client_id === id), L = ledger().filter(l => l.client_id === id).sort((a, b) => (b.date || '').localeCompare(a.date || '')), due = bal(L);
   const fil = rows('Filings').filter(f => f.client_id === id).sort((a, b) => b.period.localeCompare(a.period));
-  const kv = (k, v) => v ? `<div class="kv"><span>${k}</span><b class="sel">${esc(v)}</b><button class="mini" data-act="copy" data-v="${esc(v)}">Copy</button></div>` : '';
-  let s = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">${cInit(c, true)}<div style="flex:1"><div style="font-size:19px;font-weight:600">${esc(c.name)}</div><div class="sub">${esc(es.map(e => projTitle(e.project_id)).join(', ') || c.kind)}</div></div></div>`;
+  const feeEng = es.find(e => e.project_id === GST || e.project_id === ITR);
+  let s = `<div class="phead">${cInit(c, true)}<div style="flex:1;min-width:0">${ie('Clients', id, 'name', c.name, { cls: 'h-title', label: 'Name' })}<div class="sub" style="padding-left:2px">${esc(es.map(e => projTitle(e.project_id)).join(', ') || c.kind)}</div></div></div>`;
   if (c.kind === 'GST') { const x = gstState(c); if (!x.r1On || !x.b3On) s += `<div class="banner"><span class="grow">${periodLabel(x.period)}</span>${x.r1On ? '' : `<button class="mini" data-act="file" data-k="r1" data-id="${esc(id)}" data-p="${esc(x.period)}">GSTR-1 filed</button>`}${x.b3On ? '' : `<button class="mini" data-act="file" data-k="b3" data-id="${esc(id)}" data-p="${esc(x.period)}">GSTR-3B filed</button>`}</div>`; }
   if (due > 0) s += `<div class="banner" style="background:var(--redbg);color:var(--red)"><span class="grow">Pending ${money(due)}</span>${waLink(c.mobile) ? `<a class="mini" href="${waLink(c.mobile, reminderText(c, due))}" target="_blank" rel="noopener">Remind</a>` : ''}<button class="mini ok" data-act="feepaid" data-id="${esc(id)}">Received</button></div>`;
-  if (c.mobile) s += `<div class="btns"><a class="btn" href="tel:${esc(c.mobile)}">Call</a>${waLink(c.mobile) ? `<a class="btn" href="${waLink(c.mobile)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
-  const info = kv('GSTIN', c.gstin) + kv('PAN', c.pan) + kv('User ID', c.user_id) + kv('Mobile', c.mobile) + kv('Email', c.email) + (c.dob ? `<div class="kv"><span>Date of birth</span><b>${fmtFull(c.dob)}</b></div>` : '') + (c.address ? `<div class="kv"><span>Address</span><b>${esc(c.address)}</b></div>` : '');
-  if (info) s += `<div class="card">${info}</div>`;
+  if (c.mobile) s += `<div class="btns"><a class="btn" href="tel:${esc(c.mobile)}">📞 Call</a>${waLink(c.mobile) ? `<a class="btn" href="${waLink(c.mobile)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>`;
+  let info = '';
+  if (c.kind === 'GST') info += ikv('GSTIN', ie('Clients', id, 'gstin', c.gstin, { fmt: 'upper' }), c.gstin) + ikv('Filing', ie('Clients', id, 'filing', c.filing || 'Monthly', { type: 'select', options: ['Monthly', 'Quarterly'], rerender: 1 }));
+  if (c.kind !== 'Business' || c.pan) info += ikv('PAN', ie('Clients', id, 'pan', c.pan, { fmt: 'upper' }), c.pan);
+  if (feeEng) info += ikv('Fee ₹', ie('ProjectClients', feeEng.id, 'fee', feeEng.fee, { type: 'money', fmt: 'money', ph: 'Per return' }));
+  if (c.kind === 'ITR') info += ikv('Date of birth', ie('Clients', id, 'dob', c.dob, { type: 'date' }));
+  if (c.kind !== 'Business') info += ikv('Portal user ID', ie('Clients', id, 'user_id', c.user_id), c.user_id);
+  info += ikv('Mobile', ie('Clients', id, 'mobile', c.mobile, { type: 'tel' })) + ikv('Email', ie('Clients', id, 'email', c.email, { type: 'email' })) + ikv('Address', ie('Clients', id, 'address', c.address, { type: 'area', ph: 'Add' }));
+  s += `<div class="box ebox">${info}</div>`;
   if (c.kind === 'ITR' || c.kind === 'GST') s += `<div class="sec"><h2>Logins</h2></div><div class="card" id="secrets"><div class="row" data-act="secrets" data-id="${esc(id)}"><div class="t"><b>Show passwords and Aadhaar</b><small>Loaded only when you tap</small></div><span>🔒</span></div></div>`;
-  const notes = [c.notes].concat(es.map(e => e.notes)).filter(Boolean).join('\n\n'); if (notes) s += `<div class="box pre sel" style="margin:8px 0">${linkify(notes)}</div>`;
+  s += `<div class="sec"><h2>Notes</h2></div><div class="box ebox">${ie('Clients', id, 'notes', c.notes, { type: 'area', ph: 'Write notes…' })}${es.filter(e => e.notes).map(e => `<div class="sub" style="padding:6px 8px 0">${esc(projTitle(e.project_id))}</div>${ie('ProjectClients', e.id, 'notes', e.notes, { type: 'area' })}`).join('')}</div>`;
   if (fil.length) s += `<div class="sec"><h2>Returns filed · ${fil.length}</h2></div><div class="card">${fil.map(f => `<div class="row" data-act="filing" data-id="${esc(f.id)}"><div class="t"><b>${esc(periodLabel(f.period))}</b><small>${[f.r1_on ? 'GSTR-1 ' + fmtD(f.r1_on) : '', f.filed_on ? (c.kind === 'GST' ? 'GSTR-3B ' : 'Filed ') + fmtD(f.filed_on) : '', f.amount ? money(f.amount) : ''].filter(Boolean).join(' · ') || 'Recorded'}</small></div></div>`).join('')}</div>`;
   if (L.length) s += `<div class="sec"><h2>Fees</h2></div><div class="card">${L.slice(0, 20).map(ledgerRow).join('')}</div>`;
-  return s + `<div class="btns"><button class="btn" data-act="editclient" data-id="${esc(id)}">Edit client</button></div>`;
+  return s + `<details class="more"><summary>More options</summary><div class="btns"><button class="btn dan" data-act="delclient" data-id="${esc(id)}">Delete client</button></div></details>`;
 }
 async function showSecrets(id) {
   const box = $('#secrets'); if (!box) return; box.innerHTML = '<div class="empty">Loading…</div>';
@@ -611,7 +731,8 @@ function vSettings() {
     <div class="row" data-act="pin"><div class="t"><b>Change PIN</b></div></div>
     <div class="row" data-act="upgrade"><div class="t"><b>Upgrade to latest version</b><small>Clears the cached app and reloads</small></div></div>
     <div class="row" data-act="logout"><div class="t"><b style="color:var(--red)">Log out</b><small>Removes data saved on this phone</small></div></div></div>
-  <div class="sec"><h2>Adding tasks quickly</h2></div><div class="box sub">Days: today, tomorrow, fri, next week, in 3 days, 20 dec, 5/1 (day first).<br>Company: say or type code 1 Weave, code 2 Vaada, code 3 LET'S WEAVE, code 4 Family, code 5 BDA. No code means Personal. Tags like #pace #gst also work.<br>Add ! to star it. Tap 🎤 to speak a task.<br>Tap a task to mark it done.<br>WhatsApp: long-press a message → Share → ATLAS.</div>
+  <div class="sec"><h2>Adding tasks quickly</h2></div><div class="box sub">Days: today, tomorrow, fri, next week, in 3 days, 20 dec, 5/1 (day first).<br>Company: say or type code 1 Weave, code 2 Vaada, code 3 LET'S WEAVE, code 4 Family, code 5 BDA. No code means Personal. Tags like #pace #gst also work.<br>Add ! to star it. Tap 🎤 to speak a task.<br>Tap a task to open it; change anything right there, it saves on its own.</div>
+  <div class="sec"><h2>Keyboard shortcuts</h2></div><div class="box sub" style="line-height:2"><span class="kbd">/</span> or <span class="kbd">Ctrl K</span> search · <span class="kbd">N</span> new task · <span class="kbd">1</span>–<span class="kbd">4</span> tabs<br><span class="kbd">↑</span><span class="kbd">↓</span> move · <span class="kbd">Enter</span> open · <span class="kbd">Esc</span> close or back · <span class="kbd">Backspace</span> back<br>In a task: <span class="kbd">D</span> done · <span class="kbd">S</span> snooze · <span class="kbd">F</span> star · <span class="kbd">Ctrl Enter</span> save notes</div>
   <div class="sub" style="margin:12px 4px">${QUEUE.length ? QUEUE.length + ' change(s) waiting to sync. ' : 'All changes synced. '}Last sync: ${DB.since ? new Date(DB.since).toLocaleString('en-IN') : 'never'}</div>`;
 }
 
@@ -660,6 +781,16 @@ function openProjectForm(p, co) {
     const id = p ? p.id : newId('P'); put('Projects', Object.assign({ id, area: k, status: p ? p.status : (k === 'Weave' ? 'Live' : 'Open'), order: p ? p.order : 999 }, d));
     if (!p) push('project', id); else render();
   }, p ? () => { put('Projects', { id: p.id, status: 'Deleted' }); back(); } : null);
+}
+function openVideoCard(id) {
+  const v = P(id); if (!v) return; const url = (links(v.links)[0] || {}).url || '', yid = ytId(url);
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="sheet">${yid ? `<img src="https://i.ytimg.com/vi/${yid}/mqdefault.jpg" alt="" style="width:100%;border-radius:12px;margin-bottom:8px;aspect-ratio:16/9;object-fit:cover;background:var(--greybg)">` : ''}${ie('Projects', id, 'title', v.title, { cls: 'h-title', label: 'Video title' })}
+    <div class="box ebox" style="margin-top:8px">${ikv('Status', ie('Projects', id, 'status', vStatus(v), { type: 'select', options: ['Planned', 'In progress', 'Uploaded'] }))}${ikv('YouTube link', ie('Projects', id, 'links', url, { type: 'url', ph: 'Paste link' }))}${ikv('Uploaded on', ie('Projects', id, 'date', v.date, { type: 'date' }))}${ie('Projects', id, 'summary', v.summary, { type: 'area', ph: 'Short note…' })}</div>
+    <div class="btns">${safeUrl(url) ? `<a class="btn dark" href="${esc(url)}" target="_blank" rel="noopener">▶ Open on YouTube</a>` : ''}<button class="btn" data-x="close">Done</button></div><div class="btns" style="margin-top:0"><button class="btn dan" data-x="del">Delete video</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { const x = e.target.dataset.x; if (e.target === ov || x === 'close') { const a = document.activeElement; if (a && a.classList.contains('ie')) commitIE(a); ov.remove(); render(); }
+    if (x === 'del' && confirm('Delete this video?')) { put('Projects', { id, status: 'Deleted' }); ov.remove(); render(); } });
 }
 function openVideoForm(v) {
   const row = v ? Object.assign({}, v, { status: vStatus(v), links: links(v.links)[0] ? links(v.links)[0].url : '' }) : { status: 'Planned' };
@@ -754,8 +885,10 @@ function title() {
 function paintTop() {
   const el = $('.top'); if (!el) return; const t = title();
   const off = !navigator.onLine, st = off ? 'err' : ST.sync;
-  el.innerHTML = `${ST.stack.length ? '<button class="ib" data-act="back" aria-label="Back">‹</button>' : ''}<h1>${t ? esc(t) : '<span class="a">A</span>TLAS'}</h1>${off ? '<span class="offl">Offline</span>' : ''}<span class="dot ${st}" title="${{ ok: 'All synced', busy: 'Syncing', err: 'Sync failed, retrying' }[st]}"></span><button class="ib" data-act="sync" aria-label="Sync">⟳</button>`;
+  el.innerHTML = `${ST.stack.length ? '<button class="ib" data-act="back" aria-label="Back">‹</button>' : ''}<h1>${t ? esc(t) : '<span class="a">A</span>TLAS'}</h1>${off ? '<span class="offl">Offline</span>' : ''}<span class="dot ${st}" title="${{ ok: 'All synced', busy: 'Syncing', err: 'Sync failed, retrying' }[st]}"></span><button class="ib" data-act="sync" aria-label="Sync" title="Sync">⟳</button><button class="ib" data-act="search" aria-label="Search" title="Search (/)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>`;
 }
+let lastView = '', lastDepth = 0;
+function prepFocus(root) { (root || document).querySelectorAll('.row[data-act], .chip, .co .c, [data-th], [data-snz]').forEach(el => { if (!el.hasAttribute('tabindex')) el.tabIndex = 0; }); }
 function render() {
   if (!CFG.token) return renderLogin();
   if (!$('main')) $('#app').innerHTML = '<div class="top"></div><main></main><nav class="tabs"></nav>';
@@ -763,9 +896,23 @@ function render() {
   const top = ST.stack[ST.stack.length - 1];
   let html = top ? ({ project: vProject, client: vClient, sale: vSale }[top.v] || (() => ''))(top.id) : { home: vHome, tasks: vTasks, companies: vCompanies, settings: vSettings }[ST.tab]();
   if (ST.newVer) html = `<div class="banner"><span class="grow">Version ${esc(ST.newVer)} is ready</span><button class="mini org" data-act="upgrade">Upgrade</button></div>` + html;
-  const m = $('main'), act = document.activeElement, focused = act && act.dataset && act.dataset.in, pos = focused ? act.selectionStart : 0;
+  const m = $('main'), act = document.activeElement;
+  let sel = null, pos = 0;
+  if (act && m.contains(act)) {
+    if (act.dataset.in) sel = `[data-in="${act.dataset.in}"]`;
+    else if (act.classList.contains('ie')) { commitIE(act); sel = `.ie[data-id="${CSS.escape(act.dataset.id)}"][data-field="${act.dataset.field}"]`; }
+    try { pos = act.selectionStart || 0; } catch (e) {}
+  }
   m.innerHTML = html;
-  if (focused) { const el = m.querySelector(`[data-in="${focused}"]`); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+  if (sel) { const el = m.querySelector(sel); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+  const view = ST.tab + '|' + ST.stack.map(x => x.v + ':' + x.id).join('/');
+  if (view !== lastView) {
+    const cls = ST.stack.length > lastDepth ? 'enter-fwd' : ST.stack.length < lastDepth ? 'enter-back' : 'enter-tab';
+    m.classList.remove('enter-fwd', 'enter-back', 'enter-tab'); void m.offsetWidth; m.classList.add(cls);
+    m.querySelectorAll('.card > .row').forEach((r, i) => { if (i < 16) { r.style.setProperty('--i', i); r.classList.add('rise'); } });
+    lastView = view; lastDepth = ST.stack.length;
+  }
+  prepFocus(m);
   $('nav.tabs').innerHTML = TABS.map(([k, i, l]) => `<button class="${ST.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}"><span>${i}</span>${l}</button>`).join('');
 }
 function push(v, id) { ST.stack.push({ v, id }); render(); window.scrollTo(0, 0); }
@@ -785,7 +932,7 @@ window.addEventListener('popstate', () => {
 
 let LOGIN_URL = '';
 function renderLogin(msg) {
-  $('#app').innerHTML = `<div class="login"><div class="box"><p class="word"><span class="a">A</span>TLAS</p><p>All Tasks, Links, Accounts and Schedules</p>
+  $('#app').innerHTML = `<div class="login"><div class="box">${orbitSVG(120)}<p class="word"><span class="a">A</span>TLAS</p><p>All Tasks, Links, Accounts and Schedules</p>
     ${CFG.url ? '' : `<div class="f"><label>Apps Script web app URL</label><input id="lu" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(LOGIN_URL)}"></div>`}
     <div class="f"><label>PIN</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></div>
     <div class="err" ${msg ? '' : 'hidden'}>${esc(msg || '')}</div><button class="btn pri" style="width:100%" id="lb">Log in</button>
@@ -813,6 +960,15 @@ async function upgrade() {
   try { if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
   location.replace(location.pathname + '?v=' + Date.now());
 }
+function openSearch() {
+  if ($('.ov[data-search]')) { $('#gsq').focus(); return; }
+  const ov = document.createElement('div'); ov.className = 'ov top-ov'; ov.dataset.search = '1';
+  const hint = '<div class="sub" style="margin:6px 4px">Search tasks, clients, software, videos and notes</div>';
+  ov.innerHTML = `<div class="sheet"><input class="search" id="gsq" type="search" placeholder="Search everything…" autocomplete="off" enterkeyhint="search"><div id="gsr">${hint}</div></div>`;
+  document.body.appendChild(ov); const i = $('#gsq'); setTimeout(() => i.focus(), 30);
+  i.addEventListener('input', () => { const q = i.value.trim(); $('#gsr').innerHTML = q.length >= 2 ? searchResults(q) : hint; prepFocus(ov); });
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+}
 function openTheme() {
   const ov = document.createElement('div'); ov.className = 'ov';
   ov.innerHTML = `<div class="sheet"><h3>Appearance</h3><div class="card">${[['auto', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<div class="row" data-th="${k}"><div class="t"><b>${l}</b></div>${THEME === k ? '<span style="color:var(--orange)">✓</span>' : ''}</div>`).join('')}</div></div>`;
@@ -825,6 +981,7 @@ async function checkVersion() { try { const m = await (await fetch('manifest.jso
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   if (el !== e.target.closest('[data-act],a')) return;
+  const sov = el.closest('.ov[data-search]'); if (sov && el.dataset.act !== 'copy') sov.remove();
   const a = el.dataset.act, id = el.dataset.id;
   if (el.tagName === 'A' && el.getAttribute('href') === '#') e.preventDefault();
   if (el.tagName === 'SELECT') return;
@@ -832,6 +989,12 @@ document.addEventListener('click', e => {
     case 'tab': ST.tab = el.dataset.tab; ST.stack = []; render(); window.scrollTo(0, 0); break;
     case 'co': ST.tab = 'companies'; ST.co = el.dataset.f; ST.stack = []; render(); window.scrollTo(0, 0); break;
     case 'back': back(); break;
+    case 'search': openSearch(); break;
+    case 'addlink': { const p = P(id); form('Add link', [['label', 'Name (e.g. Webpage, Sheet)', 'text'], ['url', 'Link', 'url']], {}, d => { if (!safeUrl(d.url) && !/\./.test(d.url)) return 'Paste a full link'; put('Projects', { id, links: [p.links, (d.label ? d.label + ' | ' : '') + d.url].filter(Boolean).join('\n') }); render(); }); break; }
+    case 'rmlink': { const p = P(id), before = p.links, ls = String(p.links || '').split('\n').map(x => x.trim()).filter(Boolean); ls.splice(+el.dataset.i, 1); put('Projects', { id, links: ls.join('\n') }); toast('Link removed', () => { put('Projects', { id, links: before }); render(); }); render(); break; }
+    case 'delproject': if (confirm('Delete this? Its tasks stay in your task list.')) { put('Projects', { id, status: 'Deleted' }); back(); } break;
+    case 'rmsale': if (confirm('Remove this sale? Its payment history stays in the sheet.')) { put('ProjectClients', { id, status: 'Removed' }); back(); } break;
+    case 'delclient': if (confirm('Delete this client?')) { put('Clients', { id, kind: 'Deleted' }); back(); } break;
     case 'voice': voice(); break;
     case 'theme': openTheme(); break;
     case 'showdone': ST.showDone[id] = !ST.showDone[id]; render(); break;
@@ -850,7 +1013,7 @@ document.addEventListener('click', e => {
     case 'tf': ST.taskF = el.dataset.f; render(); break;
     case 'vf': ST.vidF = el.dataset.f; render(); break;
     case 'project': push('project', id); break;
-    case 'video': openVideoForm(P(id)); break;
+    case 'video': openVideoCard(id); break;
     case 'newvideo': openVideoForm(null); break;
     case 'client': push('client', id); break;
     case 'sale': push('sale', id); break;
@@ -874,7 +1037,43 @@ document.addEventListener('click', e => {
     case 'logout': if (confirm('Log out of ATLAS on this phone?')) logout(false); break;
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.enter === 'quickadd') { e.preventDefault(); quickAdd(e.target); } });
+/* keyboard: / search, N new task, 1-4 tabs, arrows move, Enter open, Esc close */
+function moveFocus(dir) {
+  const ovs = document.querySelectorAll('.ov'), root = ovs.length ? ovs[ovs.length - 1] : $('main');
+  const items = [...root.querySelectorAll('.row[tabindex], .co .c[tabindex], [data-th][tabindex], [data-snz][tabindex], .ov .btn')].filter(x => x.offsetParent);
+  if (!items.length) return;
+  let i = items.indexOf(document.activeElement); i = i < 0 ? (dir > 0 ? 0 : items.length - 1) : Math.max(0, Math.min(items.length - 1, i + dir));
+  items[i].focus(); items[i].scrollIntoView({ block: 'nearest' });
+}
+function newTaskHere() { const top = ST.stack[ST.stack.length - 1]; if (top && top.v === 'project') openTaskForm(null, top.id); else if (ST.tab === 'companies' && !top && TASKS_ONLY.concat(['Family']).includes(ST.co)) openTaskForm(null, null, ST.co); else openTaskForm(null); }
+document.addEventListener('keydown', e => {
+  const t = e.target, typing = !!(t.matches && t.matches('input, textarea, select')), k = e.key, ovs = document.querySelectorAll('.ov');
+  if (k === 'Escape') {
+    if (ovs.length) { e.preventDefault(); if (typing && t.classList.contains('ie')) commitIE(t); ovs[ovs.length - 1].remove(); if (ovs.length === 1) render(); return; }
+    if (typing) { t.blur(); return; }
+    if (ST.stack.length) back(); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'k') { e.preventDefault(); openSearch(); return; }
+  if (k === 'Enter' && typing) {
+    if (t.dataset.enter === 'quickadd') { e.preventDefault(); quickAdd(t); return; }
+    if (t.id === 'gsq') { const f = $('#gsr [data-act]'); if (f) { e.preventDefault(); f.click(); } return; }
+    if (t.classList.contains('ie') && (t.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) { e.preventDefault(); t.blur(); return; }
+    const ov = t.closest('.ov'), save = ov && ov.querySelector('[data-x=save]');
+    if (save && (t.tagName !== 'TEXTAREA' || e.ctrlKey || e.metaKey)) { e.preventDefault(); save.click(); }
+    return;
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const card = ovs.length && ovs[ovs.length - 1].dataset.task ? ovs[ovs.length - 1] : null;
+  if (card) { const m = { d: 'done', s: 'snooze', f: 'star' }[k.toLowerCase()]; if (m) { const b = card.querySelector(`[data-x=${m}]`); if (b) { e.preventDefault(); b.click(); } return; } }
+  if (k === '/') { e.preventDefault(); openSearch(); return; }
+  if ((k === 'n' || k === 'N') && !ovs.length) { e.preventDefault(); const q = $('[data-in="quick"]'); q ? q.focus() : newTaskHere(); return; }
+  if (/^[1-4]$/.test(k) && !ovs.length) { ST.tab = ['home', 'tasks', 'companies', 'settings'][+k - 1]; ST.stack = []; render(); window.scrollTo(0, 0); return; }
+  if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'j' || k === 'k') { e.preventDefault(); moveFocus(k === 'ArrowDown' || k === 'j' ? 1 : -1); return; }
+  if ((k === 'Backspace' || k === 'ArrowLeft') && !ovs.length && ST.stack.length) { e.preventDefault(); back(); return; }
+  if ((k === 'Enter' || k === ' ') && document.activeElement && document.activeElement.matches('[tabindex]:not(button):not(a)')) { e.preventDefault(); document.activeElement.click(); }
+});
+document.addEventListener('change', e => { const el = e.target; if (!el.classList || !el.classList.contains('ie')) return; if (commitIE(el)) { if (el.dataset.rerender || el.closest('.ov')) render(); else paintTop(); } });
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('ov')) { prepFocus(n); setTimeout(() => { if (n.isConnected && !n.contains(document.activeElement)) { const f = n.querySelector('.btn.pri, [data-snz], [data-th], button'); if (f && matchMedia('(hover:hover)').matches) f.focus({ preventScroll: true }); } }, 90); } }))).observe(document.body, { childList: true });
 document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.in; if (!k) return;
   ST[k] = e.target.value;
@@ -889,16 +1088,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 render();
 if (CFG.token) sync(!DB.since);
 checkVersion();
-/* a message shared from WhatsApp opens as a new task */
-(() => {
-  const q = new URLSearchParams(location.search), txt = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n').trim();
-  if (!txt) return;
-  history.replaceState({ guard: 1 }, '', location.pathname);
-  if (!CFG.token) { toast('Log in first, then share again'); return; }
-  const first = txt.split('\n')[0].replace(/^\[.*?\]\s*/, '').trim();
-  ST.tab = 'tasks'; render();
-  openTaskForm(null, null, null, { title: first.length > 80 ? first.slice(0, 77) + '…' : first, notes: txt });
-})();
+
 </script>
 </body>
 </html>

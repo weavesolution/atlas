@@ -1,7 +1,7 @@
 {
   "name": "ATLAS · All Tasks, Links, Accounts and Schedules",
   "short_name": "ATLAS",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -20,14 +20,5 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "share_target": {
-    "action": "./",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  }
+  ]
 }
